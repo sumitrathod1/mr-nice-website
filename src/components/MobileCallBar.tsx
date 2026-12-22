@@ -19,8 +19,6 @@ export function MobileCallBar() {
       </a>
       <a
         href={whatsappHref()}
-        target="_blank"
-        rel="noopener noreferrer"
         className="flex h-14 items-center justify-center gap-2 bg-whatsapp font-semibold text-whatsapp-ink"
         {...trackAttrs("whatsapp_click", "MobileCallBar")}
       >

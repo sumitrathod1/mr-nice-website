@@ -11,6 +11,17 @@ export const SITE_URL = "https://www.[DOMAIN]";
 /** Turn the taxi service on or off across the whole site. */
 export const TAXI_ENABLED = true;
 
+/**
+ * Self-drive delivery at Mopa / Dabolim airport. NOT confirmed yet, so false.
+ * While false: the booking form offers only Shop and Hotel for self-drive pickup,
+ * and no page claims airport delivery of self-drive vehicles.
+ * Taxi airport transfers are not affected.
+ */
+export const AIRPORT_SELF_DRIVE_DELIVERY = false;
+
+/** The airport page exists when it has something to show. */
+export const AIRPORT_PAGE_ENABLED = TAXI_ENABLED || AIRPORT_SELF_DRIVE_DELIVERY;
+
 /** Google Tag Manager container ID. */
 export const GTM_ID = "GTM-XXXXXXX";
 
@@ -43,9 +54,21 @@ export const BUSINESS = {
     closes: "23:59",
   },
   paymentAccepted: "Cash, UPI",
+  /** Same as paymentAccepted, for use in sentences ("cash or UPI"). */
+  paymentMethods: ["cash", "UPI"],
+  /** Public contact email. null shows "[CONTACT EMAIL]". */
+  email: null as string | null,
   /** Set to { latitude, longitude } once confirmed from Google Maps. */
   geo: null as { latitude: number; longitude: number } | null,
 } as const;
+
+/** Links to the business profile on Google. null shows a visible placeholder. */
+export const EXTERNAL_LINKS = {
+  /** The Google Maps link of the business profile (Share > Copy link). */
+  googleMaps: null as string | null,
+  /** The "Read reviews" link of the Google Business Profile. */
+  googleReviews: null as string | null,
+};
 
 /**
  * Hostname of SITE_URL (e.g. "www.example.com").
@@ -61,6 +84,9 @@ export const BARE_HOST = SITE_HOST.replace(/^www\./, "");
 
 /** Full single-line postal address. */
 export const FULL_ADDRESS = `${BUSINESS.streetAddress}, ${BUSINESS.locality}, ${BUSINESS.region} ${BUSINESS.postalCode}`;
+
+/** "cash or UPI" */
+export const PAYMENT_TEXT = BUSINESS.paymentMethods.join(" or ");
 
 /** Absolute URL for a site path. Paths end with "/" because trailingSlash is on. */
 export function absoluteUrl(path: string = "/"): string {

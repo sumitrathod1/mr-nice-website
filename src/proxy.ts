@@ -20,7 +20,8 @@ function requestHost(request: NextRequest): string {
 export function proxy(request: NextRequest) {
   const host = requestHost(request);
 
-  if (host === BARE_HOST) {
+  // Guard: if SITE_URL has no "www.", BARE_HOST equals SITE_HOST and must not redirect to itself.
+  if (host === BARE_HOST && BARE_HOST !== SITE_HOST) {
     const { pathname, search } = request.nextUrl;
     return NextResponse.redirect(`https://${SITE_HOST}${pathname}${search}`, 301);
   }

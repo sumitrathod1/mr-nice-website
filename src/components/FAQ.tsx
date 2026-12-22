@@ -4,9 +4,13 @@ import { JsonLd } from "./JsonLd";
 
 /**
  * FAQ list using native details/summary (no JS).
- * Also outputs FAQPage JSON-LD, so the schema only exists where the FAQ is visible.
+ * By default also outputs FAQPage JSON-LD, so the schema only exists where the
+ * FAQ is visible. Questions whose answer is still a [PLACEHOLDER] are shown but
+ * left out of the schema; if none are left, no schema is output (see faqSchema).
+ * Pass withSchema={false} when the page outputs one combined schema itself.
  */
-export function FAQ({ items }: { items: Faq[] }) {
+export function FAQ({ items, withSchema = true }: { items: Faq[]; withSchema?: boolean }) {
+  const schema = withSchema ? faqSchema(items) : null;
   return (
     <>
       <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
@@ -22,7 +26,7 @@ export function FAQ({ items }: { items: Faq[] }) {
           </details>
         ))}
       </div>
-      <JsonLd data={faqSchema(items)} />
+      {schema && <JsonLd data={schema} />}
     </>
   );
 }

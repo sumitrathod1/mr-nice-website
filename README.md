@@ -11,19 +11,35 @@ The booking form builds a WhatsApp message in the browser. Nothing is sent to or
 | Business name, address, phone, WhatsApp, hours, payment, map coordinates | `src/config/site.ts` (`BUSINESS`) |
 | Domain (canonical URLs, sitemap, robots, JSON-LD, proxy) | `src/config/site.ts` (`SITE_URL`) |
 | Turn the taxi service on or off | `src/config/site.ts` (`TAXI_ENABLED`) |
+| Self-drive delivery at the airports (off until confirmed) | `src/config/site.ts` (`AIRPORT_SELF_DRIVE_DELIVERY`) |
+| Contact email, Google Maps and Google reviews links | `src/config/site.ts` (`BUSINESS.email`, `EXTERNAL_LINKS`) |
+| Taxi trip pages on/off (sightseeing, Dudhsagar, outstation) | `src/config/trips.ts` |
+| Header and footer menus | `src/config/nav.ts` |
+| "Last updated" date on policy pages | `src/config/legal.ts` |
 | Google Tag Manager ID | `src/config/site.ts` (`GTM_ID`) |
-| Vehicles (models, seats, prices, photos) | `src/data/vehicles.ts` |
-| Home page FAQs | `src/data/faqs.ts` |
+| Vehicles (categories, seats, prices, photos) | `src/data/vehicles.ts` |
+| FAQs (grouped: self-drive, bikes, taxi, booking) | `src/data/faqs.ts` |
+| Sedan / Ertiga / Innova page text | `src/data/taxi-pages.ts` |
+| Trip page text | `src/data/trip-pages.ts` |
+| Hero and shop-front photos | `src/data/photos.ts` |
 | Pages listed in the sitemap | `src/config/routes.ts` |
 | Colours | `src/app/globals.css` (`@theme`) |
 
 Never type the business name, address or phone directly into a page. Always import them from `src/config/site.ts`.
 All missing content is listed in `CONTENT-TODO.md`.
 
-### Taxi switch
+### Switches
 
-`TAXI_ENABLED = false` removes the taxi service card, the Taxi tab in the booking form, the taxi FAQ, and "and taxi" in the H1 and page title.
-For future taxi pages: call `requireTaxi()` from `src/lib/taxi.ts` at the top of the page (it returns a 404 when taxi is off), and add the route to `src/config/routes.ts` with `taxi: true` (it is then left out of the sitemap when taxi is off).
+- `TAXI_ENABLED = false` removes everything taxi: the taxi pages (they return 404), the Taxi menu and footer column, the taxi service card, the Taxi tab in the booking form, taxi FAQs, taxi wording in titles and descriptions, and the taxi pages in the sitemap. The airport page also disappears unless airport self-drive delivery is on.
+- `AIRPORT_SELF_DRIVE_DELIVERY = false` (the default until confirmed): the self-drive pickup places are only the shop and a hotel, and no page claims airport delivery of self-drive vehicles. The home "Airport taxi" card and the airport page cover taxi transfers only. Set it to `true` to add the airport options and the self-drive section of the airport page.
+- Trips in `src/config/trips.ts`: a trip with `enabled: false` returns 404 and is left out of the sitemap, menu and footer. All three are off until the owner confirms them.
+
+New taxi pages: call `requireTaxi()` (or `requireTrip(slug)`) from `src/lib/taxi.ts` at the top of the page and add the route to `src/config/routes.ts` with `taxi: true`.
+
+### Pages
+
+`/`, `/self-drive-car-rental-goa/`, `/bike-rental-goa/`, `/taxi-service-goa/` (+ `sedan/`, `ertiga/`, `innova/`, and the trip pages when enabled), `/airport-pickup-goa/`, `/fleet/`, `/rental-terms/`, `/faq/`, `/about/`, `/contact/`, `/privacy-policy/`, `/terms/`, `/cancellation-refund-policy/`.
+Every page uses `pageMetadata()` (the build fails if a title is over 60 or a description over 155 characters) and `Breadcrumbs`.
 
 ## Run locally
 
@@ -91,6 +107,10 @@ Events pushed to `window.dataLayer` (set up triggers for these in GTM as **Custo
 `location` is the component name (`Header`, `Hero`, `MobileCallBar`, `ServiceCard`, `Footer`, `Location`, `BookingForm`...). Names, phone numbers and dates are never pushed.
 Links are tracked through `data-track` attributes (see `trackAttrs()` in `src/lib/links.ts`), so they need no client JavaScript of their own.
 
+WhatsApp and call links open in the same tab, so the page can unload right away. To keep the GTM hit, the click tracker (and the booking form, via `pushAndNavigate()` in `src/lib/track.ts`) pushes the event with `eventCallback` and `eventTimeout: 600` and navigates inside the callback. A fallback timer navigates anyway if GTM is not loaded or never calls back, so the visitor is never stuck. Ctrl/Cmd/middle clicks are tracked but not intercepted. Without JavaScript the links still work as normal links.
+
+FAQPage schema only includes questions whose answer is real text. Answers that still contain a `[PLACEHOLDER]` are shown on the page but left out of the schema.
+
 ## SEO
 
 - Each page sets its title (≤ 60 characters), description (≤ 155), canonical URL and Open Graph through `pageMetadata()` in `src/lib/seo.ts`.
@@ -103,4 +123,5 @@ Links are tracked through `data-track` attributes (see `trackAttrs()` in `src/li
 - Colours: navy `#0B2545`, plate yellow `#F5C518`, background `#FAFAF7`, text `#1F2937`, WhatsApp green `#25D366` (WhatsApp buttons only).
 - WhatsApp buttons use dark text (`#062A14`, contrast 7.85:1), because white text on `#25D366` is only 1.98:1 and fails WCAG AA.
 - System fonts only (no web fonts).
-- Photos: no stock or AI images. `PlaceholderImage` shows "Photo coming soon". Pass `representative` for any picture that is not a real photo of this business.
+- Photos: no stock or AI images. Vehicle cards show a `PlaceholderImage` ("Photo coming soon") until a photo is set. Service cards use small SVG icons. The hero and shop-front photos are not rendered at all until set in `src/data/photos.ts`. Mark any picture that is not a real photo of this business as representative, so it shows a "Representative image" label.
+- Menus use native `<details>`/`<summary>`: they open on click, Enter and Space without JavaScript. A tiny inline script in `Header.tsx` closes other menus, closes on outside click and Escape, and closes the menu after a link is chosen.

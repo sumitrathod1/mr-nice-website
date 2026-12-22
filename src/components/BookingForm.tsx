@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
-import { BUSINESS, TAXI_ENABLED } from "@/config/site";
-import { findVehicle, vehiclesByType } from "@/data/vehicles";
+import { AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, TAXI_ENABLED } from "@/config/site";
+import { findVehicle, vehicleLabel, vehiclesByType } from "@/data/vehicles";
+import { pushAndNavigate } from "@/lib/track";
 
 export type BookingTab = "car" | "bike" | "taxi";
 
@@ -11,6 +12,10 @@ type Props = {
   defaultTab?: BookingTab;
   /** Vehicle id from src/data/vehicles.ts to preselect. */
   defaultVehicleId?: string;
+  /** Taxi trip type to preselect, e.g. "Airport transfer". */
+  defaultTripType?: TripType;
+  /** Trip page name added to the WhatsApp message, e.g. "Dudhsagar trip". */
+  tripName?: string;
 };
 
 const TAB_LABELS: Record<BookingTab, string> = {
@@ -25,14 +30,24 @@ const SERVICE_KEY: Record<BookingTab, string> = {
   taxi: "taxi",
 };
 
+/**
+ * Self-drive pickup places. Airport delivery is only offered when
+ * AIRPORT_SELF_DRIVE_DELIVERY is true (src/config/site.ts).
+ * `message` is the full text written into the WhatsApp message.
+ */
 const PICKUP_PLACES = [
-  { value: "Shop", label: "Our shop in Nerul" },
-  { value: "Mopa airport", label: "Mopa airport (GOX)" },
-  { value: "Dabolim airport", label: "Dabolim airport (GOI)" },
-  { value: "Hotel", label: "My hotel" },
+  { value: "shop", label: "Our shop in Nerul", message: "Our shop in Nerul" },
+  ...(AIRPORT_SELF_DRIVE_DELIVERY
+    ? [
+        { value: "mopa", label: "Mopa airport (GOX)", message: "Mopa airport (GOX)" },
+        { value: "dabolim", label: "Dabolim airport (GOI)", message: "Dabolim airport (GOI)" },
+      ]
+    : []),
+  { value: "hotel", label: "My hotel [CONFIRM HOTEL DELIVERY]", message: "My hotel" },
 ];
 
-const TRIP_TYPES = ["Airport transfer", "One-way", "Full day", "Sightseeing"];
+const TRIP_TYPES = ["Airport transfer", "One-way", "Full day", "Sightseeing"] as const;
+export type TripType = (typeof TRIP_TYPES)[number];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -47,22 +62,6 @@ function toDate(date: string, time: string): Date {
   return new Date(`${date}T${time}`);
 }
 
-function pushEvent(service: string, vehicle: string) {
-  const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
-  w.dataLayer = w.dataLayer || [];
-  // Only these keys. Never names, phone numbers or dates.
-  w.dataLayer.push({ event: "booking_form_submit", service, vehicle, location: "BookingForm" });
-}
-
-function openWhatsApp(message: string) {
-  const url = `https://wa.me/${BUSINESS.whatsappE164}?text=${encodeURIComponent(message)}`;
-  const win = window.open(url, "_blank");
-  if (win) {
-    win.opener = null;
-  } else {
-    window.location.href = url;
-  }
-}
 
 function initialTab(defaultTab?: BookingTab, defaultVehicleId?: string): BookingTab {
   const fromVehicle = findVehicle(defaultVehicleId)?.type;
@@ -74,7 +73,7 @@ const inputClass =
   "mt-1 block min-h-12 w-full rounded-lg border border-gray-500 bg-white px-3 py-2 text-base text-ink focus:border-navy";
 const labelClass = "block text-sm font-semibold text-ink";
 
-export function BookingForm({ defaultTab, defaultVehicleId }: Props) {
+export function BookingForm({ defaultTab, defaultVehicleId, defaultTripType, tripName }: Props) {
   const uid = useId();
   const tabs: BookingTab[] = TAXI_ENABLED ? ["car", "bike", "taxi"] : ["car", "bike"];
 
@@ -83,8 +82,8 @@ export function BookingForm({ defaultTab, defaultVehicleId }: Props) {
     const v = findVehicle(defaultVehicleId);
     return v && v.type === initialTab(defaultTab, defaultVehicleId) ? v.id : "";
   });
-  const [pickupPlace, setPickupPlace] = useState("Shop");
-  const [tripType, setTripType] = useState(TRIP_TYPES[0]);
+  const [pickupPlace, setPickupPlace] = useState(PICKUP_PLACES[0].value);
+  const [tripType, setTripType] = useState<string>(defaultTripType ?? TRIP_TYPES[0]);
   const [error, setError] = useState("");
 
   const vehicles = vehiclesByType(tab);
@@ -126,6 +125,7 @@ export function BookingForm({ defaultTab, defaultVehicleId }: Props) {
         `Hello ${BUSINESS.name},`,
         "I want to book a taxi.",
         "",
+        ...(tripName ? [`Trip: ${tripName}`] : []),
         `Vehicle: ${vehicleName}`,
         `Trip type: ${get("tripType")}`,
         `Pickup place: ${get("pickupPlace")}`,
@@ -146,8 +146,8 @@ export function BookingForm({ defaultTab, defaultVehicleId }: Props) {
         setError("The return date and time must be after the pickup date and time.");
         return;
       }
-      const place = get("pickupPlace");
-      const placeText = place === "Hotel" ? `Hotel - ${get("hotelName")}` : place;
+      const place = PICKUP_PLACES.find((p) => p.value === get("pickupPlace")) ?? PICKUP_PLACES[0];
+      const placeText = place.value === "hotel" ? `${place.message}: ${get("hotelName")}` : place.message;
       lines = [
         `Hello ${BUSINESS.name},`,
         tab === "car" ? "I want to rent a self-drive car." : "I want to rent a bike/scooter.",
@@ -162,8 +162,9 @@ export function BookingForm({ defaultTab, defaultVehicleId }: Props) {
 
     lines.push("", "Please confirm availability and price.");
     setError("");
-    pushEvent(SERVICE_KEY[tab], vehicleName);
-    openWhatsApp(lines.join("\n"));
+    const url = `https://wa.me/${BUSINESS.whatsappE164}?text=${encodeURIComponent(lines.join("\n"))}`;
+    // Only service, vehicle and location are tracked. Never names, phone numbers or dates.
+    pushAndNavigate({ event: "booking_form_submit", service: SERVICE_KEY[tab], vehicle: vehicleName, location: "BookingForm" }, url);
   }
 
   const dropRequired = tripType === "Airport transfer" || tripType === "One-way";
@@ -212,7 +213,7 @@ export function BookingForm({ defaultTab, defaultVehicleId }: Props) {
             <option value="">Not sure yet</option>
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.name}
+                {vehicleLabel(v)}
               </option>
             ))}
           </select>
@@ -294,7 +295,7 @@ function SelfDriveFields({
         </div>
       </fieldset>
 
-      <div className={pickupPlace === "Hotel" ? "" : "sm:col-span-2"}>
+      <div className={pickupPlace === "hotel" ? "" : "sm:col-span-2"}>
         <label htmlFor={id("pickupPlace")} className={labelClass}>
           Pickup place
         </label>
@@ -313,7 +314,7 @@ function SelfDriveFields({
         </select>
       </div>
 
-      {pickupPlace === "Hotel" && (
+      {pickupPlace === "hotel" && (
         <div>
           <label htmlFor={id("hotelName")} className={labelClass}>
             Hotel name

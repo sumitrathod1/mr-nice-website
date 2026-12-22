@@ -1,49 +1,38 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { trackAttrs, type TrackEvent } from "@/lib/links";
-import { PlaceholderImage } from "./PlaceholderImage";
+import type { SitePhoto } from "@/data/photos";
+import { Photo } from "./Photo";
 
 type Props = {
   title: string;
   description: string;
-  /** Short service key sent to the dataLayer, e.g. "self_drive_car". */
-  service: string;
-  cta: {
-    href: string;
-    label: string;
-    /** Set when the CTA is a WhatsApp or call link, so the click is tracked. */
-    track?: TrackEvent;
-  };
-  icon?: ReactNode;
+  href: string;
+  linkLabel: string;
+  /** Small inline SVG icon, used until a real photo exists. */
+  icon: ReactNode;
+  /** Real photo. When set it replaces the icon. */
+  photo?: SitePhoto | null;
 };
 
-export function ServiceCard({ title, description, service, cta, icon }: Props) {
-  const external = cta.href.startsWith("http");
-  const ctaClass =
-    "mt-4 inline-flex min-h-11 items-center font-semibold text-navy underline decoration-plate decoration-2 underline-offset-4 hover:decoration-navy";
+/** Service summary that links to the service page. */
+export function ServiceCard({ title, description, href, linkLabel, icon, photo }: Props) {
   return (
-    <article className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <PlaceholderImage alt={title} aspect="aspect-[16/9]" />
-      <h3 className="mt-4 flex items-center gap-2 text-xl font-bold text-navy">
-        {icon}
-        {title}
-      </h3>
-      <p className="mt-2 flex-1 text-ink">{description}</p>
-      {external ? (
-        <a
-          href={cta.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={ctaClass}
-          {...(cta.track ? trackAttrs(cta.track, "ServiceCard", service) : {})}
-        >
-          {cta.label}
-        </a>
+    <article className="flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      {photo ? (
+        <div className="mb-4">
+          <Photo photo={photo} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+        </div>
       ) : (
-        <Link href={cta.href} className={ctaClass}>
-          {cta.label}
-        </Link>
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-plate text-navy">{icon}</span>
       )}
+      <h3 className="mt-3 text-xl font-bold text-navy">{title}</h3>
+      <p className="mt-2 flex-1">{description}</p>
+      <Link
+        href={href}
+        className="mt-4 inline-flex min-h-11 items-center font-semibold text-navy underline decoration-plate decoration-2 underline-offset-4 hover:decoration-navy"
+      >
+        {linkLabel}
+      </Link>
     </article>
   );
 }

@@ -1,20 +1,33 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { BookingForm } from "@/components/BookingForm";
 import { CallButton, WhatsAppButton } from "@/components/ContactButtons";
 import { FAQ } from "@/components/FAQ";
-import { ClockIcon, PhoneIcon, PinIcon } from "@/components/Icons";
-import { PlaceholderImage } from "@/components/PlaceholderImage";
+import { CarIcon, ClockIcon, PhoneIcon, PinIcon, PlaneIcon, ScooterIcon, TaxiIcon } from "@/components/Icons";
+import { BulletBox, Steps } from "@/components/PageBlocks";
+import { Photo } from "@/components/Photo";
 import { SectionHeading } from "@/components/SectionHeading";
 import { ServiceCard } from "@/components/ServiceCard";
-import { BUSINESS, TAXI_ENABLED } from "@/config/site";
+import { AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, PAYMENT_TEXT, TAXI_ENABLED } from "@/config/site";
 import { HOME_FAQS } from "@/data/faqs";
-import { mapsHref, telHref, trackAttrs, whatsappHref } from "@/lib/links";
+import { PHOTOS } from "@/data/photos";
+import { mapsHref, telHref, trackAttrs } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
+
+function homeDescription(): string {
+  if (AIRPORT_SELF_DRIVE_DELIVERY) {
+    return TAXI_ENABLED
+      ? `Self-drive cars, bikes and scooters from Nerul, Goa, with delivery at Mopa and Dabolim airports. Taxis too. Book on WhatsApp. ${BUSINESS.hours}.`
+      : `Self-drive cars, bikes and scooters from Nerul, Goa, with delivery at Mopa and Dabolim airports. Book on WhatsApp. ${BUSINESS.hours}.`;
+  }
+  return TAXI_ENABLED
+    ? `Rent a self-drive car, bike or scooter from our shop in Nerul, Goa, or book a taxi and airport transfer. Book on WhatsApp. ${BUSINESS.hours}.`
+    : `Rent a self-drive car, bike or scooter from our shop in Nerul, Goa. Book on WhatsApp or call us. ${BUSINESS.hours}.`;
+}
 
 export const metadata = pageMetadata({
   title: TAXI_ENABLED ? "Self-Drive Car, Bike & Taxi in Nerul, Goa" : "Self-Drive Car & Bike Rental in Nerul, Goa",
-  description: TAXI_ENABLED
-    ? `Rent a self-drive car, bike or scooter in Nerul, Goa, or book a taxi. Pickup at Mopa and Dabolim airports. Book on WhatsApp. ${BUSINESS.hours}.`
-    : `Rent a self-drive car, bike or scooter in Nerul, Goa. Pickup at our shop, your hotel or Mopa and Dabolim airports. Book on WhatsApp. ${BUSINESS.hours}.`,
+  description: homeDescription(),
   path: "/",
 });
 
@@ -22,37 +35,57 @@ const H1 = TAXI_ENABLED
   ? "Self-drive car & bike rental and taxi in Nerul, Goa"
   : "Self-drive car & bike rental in Nerul, Goa";
 
-const SERVICES = [
+type HomeService = { title: string; description: string; href: string; linkLabel: string; icon: ReactNode };
+
+function airportService(): HomeService | null {
+  if (AIRPORT_SELF_DRIVE_DELIVERY) {
+    return {
+      title: "Airport pickup",
+      description: TAXI_ENABLED
+        ? "Get your self-drive vehicle at Mopa or Dabolim airport, or take a taxi from the terminal."
+        : "Get your self-drive vehicle at Mopa or Dabolim airport.",
+      href: "/airport-pickup-goa/",
+      linkLabel: "Airport pickup",
+      icon: <PlaneIcon />,
+    };
+  }
+  if (!TAXI_ENABLED) return null;
+  return {
+    title: "Airport taxi",
+    description: "Taxi transfers to and from Mopa and Dabolim airports.",
+    href: "/airport-pickup-goa/",
+    linkLabel: "Airport transfers",
+    icon: <PlaneIcon />,
+  };
+}
+
+const SERVICES: HomeService[] = [
   {
-    service: "self_drive_car",
     title: "Self-drive cars",
-    description: "Drive yourself around Goa. Choose a car and tell us your dates.",
-    message: "Hello, I want to rent a self-drive car.",
+    description: "Drive yourself around Goa. Choose a car type and tell us your dates.",
+    href: "/self-drive-car-rental-goa/",
+    linkLabel: "See self-drive cars",
+    icon: <CarIcon />,
   },
   {
-    service: "bike_scooter",
     title: "Bikes & scooters",
-    description: "Rent a bike or scooter for easy trips around Goa.",
-    message: "Hello, I want to rent a bike or scooter.",
+    description: "A scooter or bike for quick trips around Goa.",
+    href: "/bike-rental-goa/",
+    linkLabel: "See bikes and scooters",
+    icon: <ScooterIcon />,
   },
   ...(TAXI_ENABLED
     ? [
         {
-          service: "taxi",
           title: "Taxi",
-          description: "Book a car with a driver for airport transfers, one-way trips, full days or sightseeing.",
-          message: "Hello, I want to book a taxi.",
+          description: "A car with a driver for one-way trips, full days or sightseeing.",
+          href: "/taxi-service-goa/",
+          linkLabel: "See taxi service",
+          icon: <TaxiIcon />,
         },
       ]
     : []),
-  {
-    service: "airport_pickup",
-    title: "Airport pickup",
-    description: TAXI_ENABLED
-      ? "Collect your vehicle at Mopa or Dabolim airport, or book a taxi from the airport."
-      : "Collect your vehicle at Mopa or Dabolim airport.",
-    message: "Hello, I want an airport pickup.",
-  },
+  ...[airportService()].filter((s): s is HomeService => s !== null),
 ];
 
 const STEPS = [
@@ -66,42 +99,36 @@ const STEPS = [
   },
   {
     title: "Pick up your vehicle",
-    text: "Collect it at our shop, the airport or your hotel. Then enjoy Goa.",
+    text: AIRPORT_SELF_DRIVE_DELIVERY
+      ? "Collect it at our shop in Nerul or at the airport. Then enjoy Goa."
+      : "Collect it at our shop in Nerul. Then enjoy Goa.",
   },
 ];
 
-const DOCUMENTS = ["[DOCUMENTS: item 1]", "[DOCUMENTS: item 2]", "[DOCUMENTS: item 3]"];
-
 export default function HomePage() {
+  const hero = PHOTOS.hero;
+  const shop = PHOTOS.shopFront;
   return (
     <>
-      {/* Hero */}
-      <section className="container-page grid items-center gap-6 py-8 md:grid-cols-2 md:gap-10 md:py-14">
-        <div>
+      {/* Hero: the photo only renders once a real one is set in src/data/photos.ts */}
+      <section className={`container-page grid items-center gap-6 py-8 md:py-12 ${hero ? "md:grid-cols-2 md:gap-10" : ""}`}>
+        <div className={hero ? undefined : "max-w-3xl"}>
           <h1 className="text-3xl font-extrabold leading-tight text-navy sm:text-4xl md:text-5xl">{H1}</h1>
-          <p className="mt-4 text-lg">
-            Book on WhatsApp or call us. We are {BUSINESS.hours.toLowerCase()}.
-          </p>
+          <p className="mt-4 text-lg">Book on WhatsApp or call us. We are {BUSINESS.hours.toLowerCase()}.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <WhatsAppButton location="Hero" label="Book on WhatsApp" />
             <CallButton location="Hero" label={`Call ${BUSINESS.phoneDisplay}`} />
           </div>
         </div>
-        <PlaceholderImage alt={`Vehicles at ${BUSINESS.name} in Nerul`} />
+        {hero && <Photo photo={hero} priority />}
       </section>
 
       {/* Services */}
-      <section id="services" aria-labelledby="services-title" className="container-page py-8">
+      <section id="services" aria-labelledby="services-title" className="container-page py-6">
         <SectionHeading id="services-title" title="Our services" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`grid gap-4 sm:grid-cols-2 ${SERVICES.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {SERVICES.map((s) => (
-            <ServiceCard
-              key={s.service}
-              title={s.title}
-              description={s.description}
-              service={s.service}
-              cta={{ href: whatsappHref(s.message), label: "Ask on WhatsApp", track: "whatsapp_click" }}
-            />
+            <ServiceCard key={s.href} {...s} />
           ))}
         </div>
       </section>
@@ -121,36 +148,31 @@ export default function HomePage() {
       {/* How it works */}
       <section aria-labelledby="how-title" className="container-page py-8">
         <SectionHeading id="how-title" title="How it works" />
-        <ol className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="rounded-xl border border-gray-200 bg-white p-5">
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-plate text-lg font-bold text-navy"
-              >
-                {i + 1}
-              </span>
-              <h3 className="mt-3 text-lg font-bold text-navy">{step.title}</h3>
-              <p className="mt-1">{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <Steps steps={STEPS} />
       </section>
 
       {/* Documents */}
-      <section aria-labelledby="docs-title" className="container-page py-8">
-        <SectionHeading id="docs-title" title="Documents needed" intro="Please bring these when you pick up a self-drive vehicle." />
-        <ul className="list-disc space-y-1 rounded-xl border border-gray-200 bg-white p-5 pl-10">
-          {DOCUMENTS.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
+      <section id="documents" aria-labelledby="docs-title" className="container-page py-8">
+        <SectionHeading id="docs-title" title="Documents needed" intro="Bring these when you collect a self-drive car, bike or scooter." />
+        <div className="max-w-3xl">
+          <BulletBox>
+            <li>Your driving licence for the type of vehicle you rent. We need to see the original.</li>
+            <li>One government photo ID. We ask for a masked Aadhaar.</li>
+          </BulletBox>
+          <p className="mt-3">
+            Payment is by {PAYMENT_TEXT}. See all the rules in our{" "}
+            <Link href="/rental-terms/" className="font-semibold text-navy underline">
+              rental terms
+            </Link>
+            .
+          </p>
+        </div>
       </section>
 
       {/* Location */}
       <section id="location" aria-labelledby="location-title" className="container-page py-8">
         <SectionHeading id="location-title" title="Find us in Nerul" />
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className={`grid gap-6 ${shop ? "md:grid-cols-2" : "max-w-xl"}`}>
           <div className="rounded-xl border border-gray-200 bg-white p-5">
             <p className="text-lg font-bold text-navy">{BUSINESS.name}</p>
             <ul className="mt-3 space-y-3">
@@ -182,14 +204,21 @@ export default function HomePage() {
               Open in Google Maps
             </a>
           </div>
-          <PlaceholderImage alt={`Shop front of ${BUSINESS.name}`} />
+          {shop && <Photo photo={shop} />}
         </div>
       </section>
 
       {/* FAQ */}
       <section aria-labelledby="faq-title" className="container-page py-8">
         <SectionHeading id="faq-title" title="Questions and answers" />
-        <FAQ items={HOME_FAQS} />
+        <div className="max-w-3xl">
+          <FAQ items={HOME_FAQS} />
+          <p className="mt-4">
+            <Link href="/faq/" className="font-semibold text-navy underline">
+              See all questions
+            </Link>
+          </p>
+        </div>
       </section>
     </>
   );

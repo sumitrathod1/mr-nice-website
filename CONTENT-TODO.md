@@ -1,62 +1,138 @@
 # Content to supply
 
-Every placeholder on the site is listed here. Nothing below was invented. Each item needs a real answer from the owner.
-Search the code for `[` to find them all.
+Every placeholder on the site is listed here. Nothing below was invented: each item needs a real answer from the owner.
+Placeholders are shown on the page in `[SQUARE BRACKETS]`. Search the code for `[` to find them.
 
-## Site settings — `src/config/site.ts`
+FAQ answers that still contain a placeholder are shown on the page but are **left out of the FAQPage schema** until real text replaces them.
+Line numbers are as of Phase 3.
 
-| Line | Placeholder | What is needed |
-| ---- | ----------- | -------------- |
-| 9 | `https://www.[DOMAIN]` | The real domain, e.g. `https://www.example.com` (keep `www.`, no trailing slash). Canonical URLs, sitemap, robots, JSON-LD, GTM and the proxy all read this. |
-| 15 | `GTM-XXXXXXX` | The Google Tag Manager container ID. |
-| 47 | `geo: null` | Shop latitude and longitude from Google Maps, as `{ latitude: 15.xx, longitude: 73.xx }`. Added to JSON-LD when set. |
-
-## Vehicles — `src/data/vehicles.ts`
+## 1. Site settings: `src/config/site.ts`
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 25, 35, 45 | `[CAR MODEL 1]`, `[CAR MODEL 2]`, `[CAR MODEL 3]` | Real self-drive car models. Add or remove entries to match the real fleet. |
-| 55, 65 | `[BIKE MODEL 1]`, `[SCOOTER MODEL 1]` | Real bike and scooter models. |
-| 26, 36, 46, 56, 66, 76, 86, 96 | `[SEATS]` | Seats for each vehicle, including taxi Sedan / Ertiga / Innova. |
-| 27, 37, 47, 57, 67 | `[TRANSMISSION]` | Manual or Automatic. |
-| 28, 38, 48, 58, 68 | `[FUEL]` | Petrol, Diesel, CNG or Electric. |
-| 29, 39, 49, 59, 69 | `pricePerDay: null` | Price per day in INR. Shows as `[PRICE]` until set (`src/components/VehicleCard.tsx` line 17). |
-| 30, 40, 50, 60, 70, 80, 90, 100 | `image: null` | Real photo of each vehicle (put it in `public/vehicles/`, then set e.g. `"/vehicles/car-1.jpg"`). A manufacturer photo must be labelled "Representative image". |
+| 9 | `https://www.[DOMAIN]` | The real domain (keep `www.`, no trailing slash). Canonicals, sitemap, robots, JSON-LD, GTM and the proxy read it. |
+| 20 | `AIRPORT_SELF_DRIVE_DELIVERY = false` | Confirm whether self-drive cars or bikes can be delivered at Mopa / Dabolim airport. If yes, set `true` and fill `[AIRPORT DELIVERY CHARGE]`. |
+| 26 | `GTM-XXXXXXX` | Google Tag Manager container ID. |
+| 60 | `email: null` → shows `[CONTACT EMAIL]` | Public contact email for privacy requests (privacy policy page). |
+| 62 | `geo: null` | Shop latitude and longitude from Google Maps. Added to JSON-LD when set. |
+| 68 | `googleMaps: null` → shows `[GOOGLE MAPS LINK]` | The Google Maps link of the business profile (Share → Copy link). Until set, "Open in Google Maps" searches for the address. |
+| 70 | `googleReviews: null` → shows `[GOOGLE REVIEWS LINK]` | The "Read reviews" link of the Google Business Profile (contact page). |
 
-## Home page — `src/app/page.tsx`
-
-| Line | Placeholder | What is needed |
-| ---- | ----------- | -------------- |
-| 73 | `[DOCUMENTS: item 1..3]` | The documents a customer must show (and whether originals or copies). Add or remove items. |
-| 90 | Hero "Photo coming soon" | A real photo of the vehicles or shop. |
-| 185 | Shop front "Photo coming soon" | A real photo of the shop front, so people can find it. |
-| 58–71 | How it works text | Confirm the three steps match how bookings really work. |
-
-## Service cards — `src/components/ServiceCard.tsx`
+## 2. Taxi trips: `src/config/trips.ts`
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 26 | "Photo coming soon" (4 cards) | One real photo per service: self-drive car, bike/scooter, taxi, airport pickup. |
+| 19 | goa-sightseeing `[UNCONFIRMED]`, `enabled: false` | Confirm the trip is offered, then set `enabled: true`. Page content: `src/data/trip-pages.ts` (section 9). |
+| 20 | dudhsagar-trip `[UNCONFIRMED]`, `enabled: false` | Same. |
+| 21 | outstation-taxi `[UNCONFIRMED]`, `enabled: false` | Same. |
 
-## FAQs — `src/data/faqs.ts`
+## 3. Vehicles: `src/data/vehicles.ts`
+
+No model names for now. Categories are shown with `[CONFIRM]` until the owner confirms them (`confirm: true` → set to `false`).
+
+| Line | Item | What is needed |
+| ---- | ---- | -------------- |
+| 31–34 | Cars: Hatchback, Sedan, SUV, 7-seater `[CONFIRM]` | Confirm each car category is offered; remove any that are not. |
+| 37–38 | Two-wheelers: Scooter, Bike `[CONFIRM]` | Confirm each category. |
+| 31–38 | `[SEATS]`, `[TRANSMISSION]`, `[FUEL]` | Seats, Manual/Automatic, Petrol/Diesel/CNG/Electric for each self-drive category. |
+| 31–38 | `pricePerDay: null` → shows `[PRICE]` | Price per day in INR (`src/components/VehicleCard.tsx` line 19 shows `[PRICE]` until set). |
+| 41–43 | Taxi Sedan / Ertiga / Innova `[SEATS]` | Passenger seats of each taxi. |
+| 31–43 | `image: null` | A real photo of each vehicle (put it in `public/vehicles/`). A manufacturer photo needs `imageRepresentative: true`. |
+
+## 4. Photos: `src/data/photos.ts`
+
+| Line | Item | What is needed |
+| ---- | ---- | -------------- |
+| 17 | `hero: null` | Real photo for the home page hero. Not rendered until set. |
+| 18 | `shopFront: null` | Real photo of the shop front (home page location section). Not rendered until set. |
+
+## 5. Booking form: `src/components/BookingForm.tsx`
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 9 | `[FAQ ANSWER: documents needed]` | Answer. |
-| 13 | `[FAQ ANSWER: deposit amount and how it is returned]` | Answer. Remove the question if there is no deposit. |
-| 17 | `[FAQ ANSWER: airport pickup and any extra charge]` | Answer. |
-| 21 | `[FAQ ANSWER: hotel delivery areas and charges]` | Answer. |
-| 26 | `[FAQ ANSWER: taxi booking steps and how fares are set]` | Answer (shown when TAXI_ENABLED is true). |
-| 30 | `[FAQ ANSWER: payment methods and when to pay]` | Answer (shown when TAXI_ENABLED is false). |
+| 46 | `My hotel [CONFIRM HOTEL DELIVERY]` | Confirm hotel delivery of self-drive vehicles. If not offered, remove the hotel option; if offered, remove the marker. |
 
-The answers also appear in the FAQPage JSON-LD. Fill them in before launch.
+## 6. General FAQs: `src/data/faqs.ts`
 
-## Pages still to write (Phase 3)
+| Line | Placeholder | What is needed |
+| ---- | ----------- | -------------- |
+| 25 | `[DEPOSIT]` | Car deposit amount and how it is returned. |
+| 29 | `[FUEL POLICY]` | Fuel rule for cars. |
+| 33 | `[MIN AGE]` | Minimum age to rent a car. |
+| 39 | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
+| 53 | `[HELMETS: CONFIRM]` | Whether helmets come with scooters and bikes (how many, any charge). |
+| 57 | `[AREA LIMITS]` | Where bikes may be ridden. |
+| 61 | `[DEPOSIT]` | Scooter/bike deposit. |
+| 81 | `[TOLLS]`, `[PARKING]` | Whether taxi fares include tolls and parking. |
+| 85 | `[NIGHT CHARGE]` | Night charge for taxis, if any. |
+| 101 | `[PAYMENT TIMING]` | When the customer pays (advance, at pickup, at return). |
+| 105 | `[CANCELLATION RULES]` | Short answer on cancelling. |
 
-These are stubs that say "Coming in Phase 3". They are `noindex` and left out of the sitemap until written
-(set `ready: true` in `src/config/routes.ts` when done).
+## 7. Rental terms: `src/app/rental-terms/page.tsx`
 
-- `/contact/` — `src/app/contact/page.tsx`
-- `/privacy-policy/` — `src/app/privacy-policy/page.tsx` (needs the owner's privacy wording)
-- `/terms/` — `src/app/terms/page.tsx` (rental terms, age limits, fuel policy, damage, etc.)
-- `/cancellation-refund-policy/` — `src/app/cancellation-refund-policy/page.tsx`
+| Line | Placeholder | What is needed |
+| ---- | ----------- | -------------- |
+| 47 | `[DEPOSIT]` | Deposit amounts and refund of deposit. |
+| 50 | `[FUEL POLICY]` | Fuel rule (same level, full to full, etc.). |
+| 53 | `[LATE RETURN FEE]` | Charge for late return. |
+| 56 | `[DAMAGE POLICY]` | Who pays for damage, how it is assessed. |
+| 59 | `[FINES POLICY]` | Who pays traffic fines and challans issued during the rental. |
+| 62 | `[MIN AGE]` | Minimum age for cars and for two-wheelers. |
+| 65 | `[AREA LIMITS]` | Whether vehicles may leave Goa, any no-go areas. |
+
+## 8. Taxi pages: `src/data/taxi-pages.ts` and `src/components/TaxiTemplates.tsx`
+
+| File:line | Placeholder | What is needed |
+| --------- | ----------- | -------------- |
+| TaxiTemplates.tsx:19–22 | `[TOLLS]`, `[PARKING]`, `[WAITING]`, `[NIGHT CHARGE]` | What taxi fares include (shown on Sedan, Ertiga and Innova pages). |
+| taxi-pages.ts:51 | Sedan `[SEATS]` | Seats. |
+| taxi-pages.ts:52 | `[LUGGAGE: SEDAN]` | How much luggage fits. |
+| taxi-pages.ts:53 | `[AC: CONFIRM]` | Air conditioning. |
+| taxi-pages.ts:82 | Ertiga `[SEATS]` | Seats. |
+| taxi-pages.ts:83 | `[CHILD SEAT: CONFIRM]` | Child seat available? |
+| taxi-pages.ts:84 | `[LUGGAGE: ERTIGA]` | Luggage space with a full family. |
+| taxi-pages.ts:113 | Innova `[SEATS]` | Seats. |
+| taxi-pages.ts:115 | `[NIGHT CHARGE]` | Late-night Mopa pickup charge. |
+
+## 9. Trip pages (switched off): `src/data/trip-pages.ts`
+
+Fill these in before enabling a trip in `src/config/trips.ts`.
+
+| Line | Placeholder | What is needed |
+| ---- | ----------- | -------------- |
+| 40 | `[NORTH GOA STOPS]` | Stops on the North Goa tour. |
+| 47 | `[SOUTH GOA STOPS]` | Stops on the South Goa tour. |
+| 52, 79, 106 | `[DURATION]`, `[PICKUP AREAS]`, `[WHAT'S INCLUDED]` | For each trip. |
+| 55 | `[CONFIRM: NORTH AND SOUTH IN ONE DAY]` | Answer. |
+| 56 | `[WHAT'S INCLUDED]` | Are entry tickets included? |
+| 57 | `[CONFIRM: CHANGING STOPS]` | Can stops change on the day? |
+| 74, 83 | `[DROP POINT: CONFIRM]` | Where the Dudhsagar taxi stops and how visitors continue. Do not add permit claims without checking. |
+| 82 | `[SEASON: CONFIRM]` | When the Dudhsagar trip runs. |
+| 84 | `[WHAT TO BRING]` | Advice for Dudhsagar. |
+| 100, 109 | `[DESTINATIONS]` | Outstation destinations. |
+| 101 | `[CONFIRM: ONE-WAY AND RETURN]` | Trip types offered outstation. |
+| 110 | `[DRIVER ALLOWANCE]` | Driver food/stay on multi-day trips. |
+| 111 | `[TOLLS]` | Interstate taxes and tolls in the quote? |
+
+## 10. Other pages
+
+| File:line | Placeholder | What is needed |
+| --------- | ----------- | -------------- |
+| `src/app/about/page.tsx:35` | `[OWNER STORY]` | A few sentences from the owner. No invented years or counts. |
+| `src/app/airport-pickup-goa/page.tsx:48` | `[MEETING POINT]` | Where the driver meets arriving passengers. |
+| `src/app/airport-pickup-goa/page.tsx:49` | `[FLIGHT DELAY POLICY]` | What happens when a flight is late. |
+| `src/app/airport-pickup-goa/page.tsx:53, 105` | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
+| `src/app/bike-rental-goa/page.tsx:61` | `[HELMETS: CONFIRM]` | Same as the helmet FAQ. |
+| `src/app/contact/page.tsx:62, 71` | `[GOOGLE MAPS LINK]`, `[GOOGLE REVIEWS LINK]` | Set in `src/config/site.ts` (section 1). |
+| `src/app/privacy-policy/page.tsx:88` | `[DATA SHARING: CONFIRM]` | Who personal data may be shared with (e.g. traffic police for fines). Have it checked. |
+| `src/app/terms/page.tsx:50` | `[PAYMENT TIMING]` | When payment is due. |
+| `src/app/terms/page.tsx:55` | `[TAXI FARE TERMS]` | What a taxi fare includes. |
+| `src/app/terms/page.tsx:60` | `[LIABILITY: CONFIRM]` | Limits of responsibility. Have it checked by a lawyer. |
+| `src/app/terms/page.tsx:72` | `[CONFIRM: courts in Goa]` | Which courts handle disputes. |
+| `src/app/cancellation-refund-policy/page.tsx:36` | `[CANCELLATION RULES]` | Notice periods and charges, for rentals and taxis. |
+| `src/app/cancellation-refund-policy/page.tsx:40` | `[REFUND TIMELINE]` | How long refunds take. |
+
+## 11. Legal review
+
+The privacy policy, terms and cancellation pages are written in plain English from the facts given. They are not legal advice.
+Have them checked before launch. Update `src/config/legal.ts` (`LEGAL_LAST_UPDATED`) whenever a policy changes.

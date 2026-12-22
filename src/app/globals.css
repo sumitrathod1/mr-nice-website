@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand colours (see README for contrast notes) */
+  --color-navy: #0b2545;
+  --color-plate: #f5c518;
+  --color-plate-dark: #e0b30f;
+  --color-page: #fafaf7;
+  --color-ink: #1f2937;
+  --color-muted: #4b5563;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #1fb457;
+  /* Dark text on WhatsApp green: white on #25D366 fails WCAG AA. */
+  --color-whatsapp-ink: #062a14;
+
+  /* System font stack only: no web fonts to download. */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 70rem; /* 1120px */
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  /* Room for the mobile sticky Call | WhatsApp bar (3.5rem tall). */
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+.mobile-bar {
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-navy);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+.bg-navy :focus-visible,
+.bg-navy:focus-visible {
+  outline-color: var(--color-plate);
+}
+
+section[id] {
+  scroll-margin-top: 1rem;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}

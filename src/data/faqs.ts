@@ -1,32 +1,127 @@
-import { TAXI_ENABLED } from "@/config/site";
+import { AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, PAYMENT_TEXT, TAXI_ENABLED } from "@/config/site";
 
 export type Faq = { question: string; answer: string };
+export type FaqGroup = { id: string; title: string; items: Faq[] };
 
-/** Home page FAQs. Answers are placeholders: see CONTENT-TODO.md. */
+/*
+ * General FAQs, grouped. Shown on /faq/ and on the matching service page.
+ * Answers in [BRACKETS] are placeholders: they are shown on the page but left
+ * out of the FAQPage schema until real text replaces them.
+ * Page-specific FAQs (taxi vehicles, trips, airport) live in their own data files.
+ */
+
+export const SELF_DRIVE_FAQS: Faq[] = [
+  {
+    question: "What do I need to rent a self-drive car?",
+    answer:
+      "Your original driving licence for cars and one government photo ID. For ID we ask for a masked Aadhaar.",
+  },
+  {
+    question: "Is there a kilometre limit on self-drive cars?",
+    answer: "No. There is no kilometre limit.",
+  },
+  {
+    question: "Do I pay a security deposit for a car?",
+    answer: "[DEPOSIT]",
+  },
+  {
+    question: "Should I return the car with a full tank?",
+    answer: "[FUEL POLICY]",
+  },
+  {
+    question: "How old do I need to be to rent a car?",
+    answer: "[MIN AGE]",
+  },
+  ...(AIRPORT_SELF_DRIVE_DELIVERY
+    ? [
+        {
+          question: "Can I collect the car at Mopa or Dabolim airport?",
+          answer: "[AIRPORT DELIVERY CHARGE]",
+        },
+      ]
+    : []),
+];
+
+export const BIKE_FAQS: Faq[] = [
+  {
+    question: "Which licence do I need for a scooter or bike?",
+    answer:
+      "A driving licence that covers two-wheelers, shown in original. A geared bike needs a licence for motorcycles with gear (MCWG). You also need one government photo ID, such as a masked Aadhaar.",
+  },
+  {
+    question: "Do you give helmets with the scooter or bike?",
+    answer: "[HELMETS: CONFIRM]",
+  },
+  {
+    question: "Can I ride as far as I like?",
+    answer: "Yes, there is no kilometre limit. Please check where you may ride in our rental terms. [AREA LIMITS]",
+  },
+  {
+    question: "Is there a deposit for a scooter?",
+    answer: "[DEPOSIT]",
+  },
+];
+
+export const TAXI_FAQS: Faq[] = [
+  {
+    question: "How much does a taxi cost?",
+    answer:
+      "Fares depend on the trip, so we do not list them here. Send your pickup, drop, date, time and number of passengers on WhatsApp and we reply with a quote.",
+  },
+  {
+    question: "Which airports do you cover?",
+    answer: "Both Goa airports: Mopa (Manohar International Airport) and Dabolim (Goa International Airport).",
+  },
+  {
+    question: "Which taxi should I choose?",
+    answer: "The Sedan suits couples. The Ertiga suits families. The Innova suits larger groups with luggage.",
+  },
+  {
+    question: "Are tolls and parking included in the fare?",
+    answer: "Tolls: [TOLLS]. Parking: [PARKING].",
+  },
+  {
+    question: "Can I book a taxi late at night?",
+    answer: `We are ${BUSINESS.hours.toLowerCase()}. Night charge: [NIGHT CHARGE].`,
+  },
+];
+
+export const BOOKING_FAQS: Faq[] = [
+  {
+    question: "How do I book?",
+    answer:
+      "Fill in the booking form on this site or message us on WhatsApp. Tell us the vehicle, the dates and the pickup place. We confirm the booking on WhatsApp.",
+  },
+  {
+    question: "How can I pay?",
+    answer: `You can pay in ${PAYMENT_TEXT}.`,
+  },
+  {
+    question: "When do I pay?",
+    answer: "[PAYMENT TIMING]",
+  },
+  {
+    question: "Can I cancel my booking?",
+    answer: "[CANCELLATION RULES]",
+  },
+  {
+    question: "What are your opening hours?",
+    answer: `We are ${BUSINESS.hours.toLowerCase()}, every day of the week.`,
+  },
+];
+
+export const FAQ_GROUPS: FaqGroup[] = [
+  { id: "self-drive", title: "Self-drive cars", items: SELF_DRIVE_FAQS },
+  { id: "bikes", title: "Bikes and scooters", items: BIKE_FAQS },
+  ...(TAXI_ENABLED ? [{ id: "taxi", title: "Taxi", items: TAXI_FAQS }] : []),
+  { id: "booking", title: "Booking and payment", items: BOOKING_FAQS },
+];
+
+/** A short selection for the home page. The full list is on /faq/. */
 export const HOME_FAQS: Faq[] = [
-  {
-    question: "What documents do I need to rent a car or bike?",
-    answer: "[FAQ ANSWER: documents needed]",
-  },
-  {
-    question: "Is there a security deposit?",
-    answer: "[FAQ ANSWER: deposit amount and how it is returned]",
-  },
-  {
-    question: "Can I pick up the vehicle at Mopa or Dabolim airport?",
-    answer: "[FAQ ANSWER: airport pickup and any extra charge]",
-  },
-  {
-    question: "Can you bring the vehicle to my hotel?",
-    answer: "[FAQ ANSWER: hotel delivery areas and charges]",
-  },
-  TAXI_ENABLED
-    ? {
-        question: "How do I book a taxi?",
-        answer: "[FAQ ANSWER: taxi booking steps and how fares are set]",
-      }
-    : {
-        question: "How do I pay?",
-        answer: "[FAQ ANSWER: payment methods and when to pay]",
-      },
+  SELF_DRIVE_FAQS[0],
+  SELF_DRIVE_FAQS[1],
+  BIKE_FAQS[1],
+  ...(TAXI_ENABLED ? [TAXI_FAQS[0]] : []),
+  BOOKING_FAQS[1],
 ];

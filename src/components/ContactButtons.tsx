@@ -28,6 +28,11 @@ export function CallButton({ location, service, vehicle, label = "Call us", clas
   );
 }
 
+/**
+ * WhatsApp link. Opens in the same tab; the click tracker pushes the GTM event
+ * first and then navigates (see Analytics.tsx).
+ * tone="green" (default) for page buttons, "yellow" for the header button.
+ */
 export function WhatsAppButton({
   location,
   service,
@@ -35,17 +40,40 @@ export function WhatsAppButton({
   label = "WhatsApp us",
   className = "",
   message,
-}: ButtonProps & { message?: string }) {
+  tone = "green",
+}: ButtonProps & { message?: string; tone?: "green" | "yellow" }) {
+  const colours =
+    tone === "yellow" ? "bg-plate text-navy hover:bg-plate-dark" : "bg-whatsapp text-whatsapp-ink hover:bg-whatsapp-dark";
   return (
     <a
       href={whatsappHref(message)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${base} bg-whatsapp text-whatsapp-ink hover:bg-whatsapp-dark ${className}`}
+      className={`${base} ${colours} ${className}`}
       {...trackAttrs("whatsapp_click", location, service, vehicle)}
     >
       <ChatIcon />
       {label}
     </a>
+  );
+}
+
+/** WhatsApp + Call side by side (stacked on phones). */
+export function ContactButtonPair({
+  location,
+  service,
+  message,
+  whatsappLabel = "Book on WhatsApp",
+  callLabel = "Call us",
+}: {
+  location: string;
+  service?: string;
+  message?: string;
+  whatsappLabel?: string;
+  callLabel?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <WhatsAppButton location={location} service={service} message={message} label={whatsappLabel} />
+      <CallButton location={location} service={service} label={callLabel} />
+    </div>
   );
 }

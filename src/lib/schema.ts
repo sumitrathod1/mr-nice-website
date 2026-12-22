@@ -1,5 +1,6 @@
 import { BUSINESS, SITE_URL, absoluteUrl } from "@/config/site";
 import type { Faq } from "@/data/faqs";
+import { hasPlaceholder } from "./content";
 
 export const BUSINESS_ID = `${SITE_URL}/#business`;
 
@@ -55,14 +56,33 @@ export function breadcrumbSchema(crumbs: Crumb[]) {
   };
 }
 
+/**
+ * FAQPage schema with only the questions that have a real answer.
+ * Returns null when no question has one, so no FAQPage is output at all.
+ */
 export function faqSchema(faqs: Faq[]) {
+  const real = faqs.filter((f) => !hasPlaceholder(f.answer) && !hasPlaceholder(f.question));
+  if (real.length === 0) return null;
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
+    mainEntity: real.map((f) => ({
       "@type": "Question",
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
     })),
+  };
+}
+
+/** TaxiService schema for taxi pages. The provider is the AutoRental business entity. */
+export function taxiServiceSchema({ name, path, description }: { name: string; path: string; description: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "TaxiService",
+    name,
+    description,
+    url: absoluteUrl(path),
+    provider: { "@id": BUSINESS_ID },
+    areaServed: { "@type": "State", name: BUSINESS.region },
   };
 }

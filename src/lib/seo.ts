@@ -15,10 +15,9 @@ type PageMetaInput = {
 /** Builds per-page metadata: title, description, canonical and Open Graph. */
 export function pageMetadata({ title, description, path, noindex }: PageMetaInput): Metadata {
   const fullTitle = `${title} | ${BUSINESS.shortName}`;
-  if (process.env.NODE_ENV !== "production") {
-    if (fullTitle.length > 60) console.warn(`[seo] Title over 60 chars (${fullTitle.length}): ${fullTitle}`);
-    if (description.length > 155) console.warn(`[seo] Description over 155 chars (${description.length}): ${path}`);
-  }
+  // Fail the build instead of shipping a title or description search engines will cut off.
+  if (fullTitle.length > 60) throw new Error(`[seo] Title over 60 chars (${fullTitle.length}) on ${path}: ${fullTitle}`);
+  if (description.length > 155) throw new Error(`[seo] Description over 155 chars (${description.length}) on ${path}`);
   const url = absoluteUrl(path);
   return {
     title: { absolute: fullTitle },

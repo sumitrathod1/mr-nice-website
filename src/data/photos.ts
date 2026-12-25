@@ -11,7 +11,9 @@ export type SitePhoto = {
 /**
  * Real photos of the business. While a value is null, that photo slot is not
  * rendered at all (no grey box), so the page stays short on phones.
- * No stock or AI images.
+ * No stock or AI images. Vehicle photos live in src/data/vehicles.ts.
+ * hero: only a photo that shows several of the business's own vehicles together.
+ * shopFront: the shop front with its board.
  */
 export const PHOTOS: { hero: SitePhoto | null; shopFront: SitePhoto | null } = {
   hero: null,

@@ -10,11 +10,26 @@ const SERVICE: Record<Vehicle["type"], string> = {
   taxi: "taxi",
 };
 
+/** Image widths: grid of 1 / 2 / 3 columns inside the 1120px container, minus card padding. */
+const GRID_SIZES = "(min-width: 1120px) 320px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, calc(100vw - 64px)";
+
 /**
  * One vehicle with its key details. Self-drive prices show "[PRICE]" until
  * pricePerDay is set in src/data/vehicles.ts. Taxis show no price (quote on WhatsApp).
  */
-export function VehicleCard({ vehicle, showDetailsLink = true }: { vehicle: Vehicle; showDetailsLink?: boolean }) {
+export function VehicleCard({
+  vehicle,
+  showDetailsLink = true,
+  priority = false,
+  sizes = GRID_SIZES,
+}: {
+  vehicle: Vehicle;
+  showDetailsLink?: boolean;
+  /** Only for the first image on screen: loads it eagerly with high fetch priority. */
+  priority?: boolean;
+  sizes?: string;
+}) {
+  const image = vehicle.image;
   const label = vehicleLabel(vehicle);
   const price = vehicle.pricePerDay === null ? "[PRICE]" : `₹${vehicle.pricePerDay.toLocaleString("en-IN")}`;
   const details = [
@@ -29,24 +44,27 @@ export function VehicleCard({ vehicle, showDetailsLink = true }: { vehicle: Vehi
 
   return (
     <article className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      {vehicle.image ? (
+      {image ? (
         <div className="relative">
           <Image
-            src={vehicle.image}
-            alt={vehicle.name}
-            width={640}
-            height={480}
-            sizes="(min-width: 768px) 33vw, 100vw"
-            className="aspect-[4/3] w-full rounded-xl object-cover"
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            sizes={sizes}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            // Tall photos (scooters) are shown whole instead of cropped to a strip.
+            className={`aspect-[4/3] w-full rounded-xl ${image.height > image.width ? "bg-page object-contain" : "object-cover"}`}
           />
-          {vehicle.imageRepresentative && (
+          {image.representative && (
             <span className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-0.5 text-xs font-medium text-white">
               Representative image
             </span>
           )}
         </div>
       ) : (
-        <PlaceholderImage alt={label} aspect="aspect-[16/9]" />
+        <PlaceholderImage alt={label} aspect="aspect-[4/3]" />
       )}
       <h3 className="mt-4 text-xl font-bold text-navy">
         {label}
@@ -85,11 +103,21 @@ export function VehicleCard({ vehicle, showDetailsLink = true }: { vehicle: Vehi
   );
 }
 
-export function VehicleGrid({ vehicles, showDetailsLink }: { vehicles: Vehicle[]; showDetailsLink?: boolean }) {
+export function VehicleGrid({
+  vehicles,
+  showDetailsLink,
+  priorityFirstImage = false,
+}: {
+  vehicles: Vehicle[];
+  showDetailsLink?: boolean;
+  /** Set when this grid holds the first image on the page. */
+  priorityFirstImage?: boolean;
+}) {
+  const firstWithImage = priorityFirstImage ? vehicles.find((v) => v.image)?.id : undefined;
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {vehicles.map((v) => (
-        <VehicleCard key={v.id} vehicle={v} showDetailsLink={showDetailsLink} />
+        <VehicleCard key={v.id} vehicle={v} showDetailsLink={showDetailsLink} priority={v.id === firstWithImage} />
       ))}
     </div>
   );

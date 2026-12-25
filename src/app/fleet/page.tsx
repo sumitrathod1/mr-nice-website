@@ -29,9 +29,9 @@ export default function FleetPage() {
       <PageIntro title="Our fleet">
         <p>All our vehicle types on one page. Use the button on any vehicle to ask about it on WhatsApp.</p>
       </PageIntro>
-      {GROUPS.map((g) => (
+      {GROUPS.map((g, i) => (
         <Section key={g.id} id={g.id} title={g.title}>
-          <VehicleGrid vehicles={vehiclesByType(g.type)} />
+          <VehicleGrid vehicles={vehiclesByType(g.type)} priorityFirstImage={i === 0} />
           <p className="mt-4">
             <Link href={g.href} className="font-semibold text-navy underline">
               {g.link}

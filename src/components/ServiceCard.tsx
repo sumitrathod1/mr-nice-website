@@ -12,15 +12,20 @@ type Props = {
   icon: ReactNode;
   /** Real photo. When set it replaces the icon. */
   photo?: SitePhoto | null;
+  /** Only for the first image on screen. */
+  priority?: boolean;
 };
 
+/** Photo widths: 1 / 2 / 3-4 columns inside the 1120px container, minus card padding. */
+const SIZES = "(min-width: 1120px) 310px, (min-width: 1024px) 30vw, (min-width: 640px) 50vw, calc(100vw - 72px)";
+
 /** Service summary that links to the service page. */
-export function ServiceCard({ title, description, href, linkLabel, icon, photo }: Props) {
+export function ServiceCard({ title, description, href, linkLabel, icon, photo, priority = false }: Props) {
   return (
     <article className="flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       {photo ? (
         <div className="mb-4">
-          <Photo photo={photo} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+          <Photo photo={photo} sizes={SIZES} aspect="aspect-[4/3]" priority={priority} />
         </div>
       ) : (
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-plate text-navy">{icon}</span>

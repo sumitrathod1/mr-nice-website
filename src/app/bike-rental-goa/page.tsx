@@ -51,7 +51,7 @@ export default function BikeRentalPage() {
       </PageIntro>
 
       <Section id="two-wheelers" title="Scooters and bikes" intro="We confirm which scooter or bike is free when you message us.">
-        <VehicleGrid vehicles={vehiclesByType("bike")} />
+        <VehicleGrid vehicles={vehiclesByType("bike")} priorityFirstImage />
       </Section>
 
       <Section id="before-you-ride" title="Before you ride" narrow>

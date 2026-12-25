@@ -56,7 +56,7 @@ export default function SelfDriveCarPage() {
       </PageIntro>
 
       <Section id="cars" title="Car types" intro="Pick the size that suits you. We confirm the exact car and the price on WhatsApp.">
-        <VehicleGrid vehicles={vehiclesByType("car")} />
+        <VehicleGrid vehicles={vehiclesByType("car")} priorityFirstImage />
       </Section>
 
       <Section id="what-you-need" title="What you need" narrow>

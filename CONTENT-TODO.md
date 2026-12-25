@@ -4,7 +4,7 @@ Every placeholder on the site is listed here. Nothing below was invented: each i
 Placeholders are shown on the page in `[SQUARE BRACKETS]`. Search the code for `[` to find them.
 
 FAQ answers that still contain a placeholder are shown on the page but are **left out of the FAQPage schema** until real text replaces them.
-Line numbers are as of Phase 3.
+Line numbers are as of Phase 3 (vehicle photos added).
 
 ## 1. Site settings: `src/config/site.ts`
 
@@ -32,19 +32,25 @@ No model names for now. Categories are shown with `[CONFIRM]` until the owner co
 
 | Line | Item | What is needed |
 | ---- | ---- | -------------- |
-| 31–34 | Cars: Hatchback, Sedan, SUV, 7-seater `[CONFIRM]` | Confirm each car category is offered; remove any that are not. |
-| 37–38 | Two-wheelers: Scooter, Bike `[CONFIRM]` | Confirm each category. |
-| 31–38 | `[SEATS]`, `[TRANSMISSION]`, `[FUEL]` | Seats, Manual/Automatic, Petrol/Diesel/CNG/Electric for each self-drive category. |
-| 31–38 | `pricePerDay: null` → shows `[PRICE]` | Price per day in INR (`src/components/VehicleCard.tsx` line 19 shows `[PRICE]` until set). |
-| 41–43 | Taxi Sedan / Ertiga / Innova `[SEATS]` | Passenger seats of each taxi. |
-| 31–43 | `image: null` | A real photo of each vehicle (put it in `public/vehicles/`). A manufacturer photo needs `imageRepresentative: true`. |
+| 38–44 | Cars: Hatchback, Sedan, SUV, 7-seater `[CONFIRM]` | Confirm each car category is offered; remove any that are not. |
+| 46–49 | Two-wheelers: Scooter, Bike `[CONFIRM]` | Confirm each category. |
+| 38–49 | `[SEATS]`, `[TRANSMISSION]`, `[FUEL]` | Seats, Manual/Automatic, Petrol/Diesel/CNG/Electric for each self-drive category. |
+| 38–49 | `pricePerDay: null` → shows `[PRICE]` | Price per day in INR (`src/components/VehicleCard.tsx` line 34 shows `[PRICE]` until set). |
+| 52–56 | Taxi Sedan / Ertiga / Innova `[SEATS]` | Passenger seats of each taxi. |
+| 46–47 | Scooter photo: `yamaha-scooter-red-front` | Confirm the Yamaha scooter is rented out self-drive. If not, set `image: null`. |
+| 40, 43 | Self-drive Sedan and 7-seater: `image: null` | A real photo of a self-drive car in each category (no taxi photos). Placeholder shows until set. |
+| 52 | Taxi Sedan: `image: null` | A real photo of the sedan taxi. Placeholder shows until set. |
+| — | Garlanded white Toyota (`public/photos/toyota-white-garland-front.webp`, not used) | Its model, and whether it is a self-drive car or a taxi. Until then it is not shown anywhere. |
+
+Vehicle photos are in `public/photos/` (WebP, metadata stripped). Each `image` has `src`, `width`, `height` and plain `alt`; set `representative: true` only for a photo that is not the business's own vehicle. Files with "taxi" in the name go on taxi cards only. Never use `ertiga-taxi-white-angle` on a taxi card (it shows a self-drive plate).
 
 ## 4. Photos: `src/data/photos.ts`
 
 | Line | Item | What is needed |
 | ---- | ---- | -------------- |
-| 17 | `hero: null` | Real photo for the home page hero. Not rendered until set. |
-| 18 | `shopFront: null` | Real photo of the shop front (home page location section). Not rendered until set. |
+| 19 | `hero: null` | One real photo showing several of the business's own vehicles together. Not rendered until set (no current photo shows that). |
+| 20 | `shopFront: null` | Real photo of the shop front **with the board** (home page location section). Not rendered until set. |
+| — | Inside of the shop | Real photo of the inside of the shop. No slot on the site yet; supply it and say where it should go. |
 
 ## 5. Booking form: `src/components/BookingForm.tsx`
 

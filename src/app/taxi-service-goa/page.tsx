@@ -52,7 +52,7 @@ export default function TaxiHubPage() {
       </PageIntro>
 
       <Section id="taxis" title="Choose your taxi" intro="Sedan for couples, Ertiga for families, Innova for larger groups with luggage.">
-        <VehicleGrid vehicles={vehiclesByType("taxi")} />
+        <VehicleGrid vehicles={vehiclesByType("taxi")} priorityFirstImage />
       </Section>
 
       <Section id="trip-types" title="Trip types">

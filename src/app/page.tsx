@@ -10,7 +10,8 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { ServiceCard } from "@/components/ServiceCard";
 import { AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, PAYMENT_TEXT, TAXI_ENABLED } from "@/config/site";
 import { HOME_FAQS } from "@/data/faqs";
-import { PHOTOS } from "@/data/photos";
+import { PHOTOS, type SitePhoto } from "@/data/photos";
+import { findVehicle } from "@/data/vehicles";
 import { mapsHref, telHref, trackAttrs } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
@@ -35,7 +36,10 @@ const H1 = TAXI_ENABLED
   ? "Self-drive car & bike rental and taxi in Nerul, Goa"
   : "Self-drive car & bike rental in Nerul, Goa";
 
-type HomeService = { title: string; description: string; href: string; linkLabel: string; icon: ReactNode };
+type HomeService = { title: string; description: string; href: string; linkLabel: string; icon: ReactNode; photo?: SitePhoto | null };
+
+/** Card photos come from the vehicle categories in src/data/vehicles.ts (self-drive photos only on self-drive cards). */
+const photoOf = (id: string) => findVehicle(id)?.image ?? null;
 
 function airportService(): HomeService | null {
   if (AIRPORT_SELF_DRIVE_DELIVERY) {
@@ -66,6 +70,7 @@ const SERVICES: HomeService[] = [
     href: "/self-drive-car-rental-goa/",
     linkLabel: "See self-drive cars",
     icon: <CarIcon />,
+    photo: photoOf("car-suv"),
   },
   {
     title: "Bikes & scooters",
@@ -73,6 +78,7 @@ const SERVICES: HomeService[] = [
     href: "/bike-rental-goa/",
     linkLabel: "See bikes and scooters",
     icon: <ScooterIcon />,
+    photo: photoOf("bike-bike"),
   },
   ...(TAXI_ENABLED
     ? [
@@ -82,11 +88,15 @@ const SERVICES: HomeService[] = [
           href: "/taxi-service-goa/",
           linkLabel: "See taxi service",
           icon: <TaxiIcon />,
+          photo: photoOf("taxi-ertiga"),
         },
       ]
     : []),
   ...[airportService()].filter((s): s is HomeService => s !== null),
 ];
+
+/** Without a hero photo, the first service-card photo is the first image on screen. */
+const FIRST_PHOTO_HREF = SERVICES.find((s) => s.photo)?.href;
 
 const STEPS = [
   {
@@ -128,7 +138,7 @@ export default function HomePage() {
         <SectionHeading id="services-title" title="Our services" />
         <div className={`grid gap-4 sm:grid-cols-2 ${SERVICES.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {SERVICES.map((s) => (
-            <ServiceCard key={s.href} {...s} />
+            <ServiceCard key={s.href} {...s} priority={!hero && s.href === FIRST_PHOTO_HREF} />
           ))}
         </div>
       </section>

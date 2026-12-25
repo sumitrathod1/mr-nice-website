@@ -65,7 +65,14 @@ export function TaxiVehiclePage({ slug }: { slug: TaxiSlug }) {
               <li key={s}>{s}</li>
             ))}
           </ul>
-          {vehicle && <VehicleCard vehicle={vehicle} showDetailsLink={false} />}
+          {vehicle && (
+            <VehicleCard
+              vehicle={vehicle}
+              showDetailsLink={false}
+              priority
+              sizes="(min-width: 1120px) 490px, (min-width: 768px) 45vw, calc(100vw - 64px)"
+            />
+          )}
         </div>
       </Section>
 
@@ -127,7 +134,7 @@ export function TripPage({ content: c }: { content: TripPageContent }) {
       ))}
 
       <Section id="vehicles" title="Choose your taxi" intro={c.vehicleIntro}>
-        <VehicleGrid vehicles={vehiclesByType("taxi")} />
+        <VehicleGrid vehicles={vehiclesByType("taxi")} priorityFirstImage />
       </Section>
 
       <Section id="details" title="Trip details" intro="Fares depend on your group and route. Send the trip on WhatsApp for a quote." narrow>

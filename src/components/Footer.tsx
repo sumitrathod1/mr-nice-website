@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { FOOTER_NAV } from "@/config/nav";
 import { BUSINESS } from "@/config/site";
@@ -8,7 +9,19 @@ export function Footer() {
     <footer className="mt-16 bg-navy text-white">
       <div className="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="text-lg font-bold">{BUSINESS.name}</p>
+          <p className="flex items-center gap-2">
+            <Image
+              src="/logo/mr-nice-logo-white.webp"
+              alt={BUSINESS.name}
+              width={134}
+              height={48}
+              sizes="134px"
+              className="h-12 w-auto"
+            />
+            <span aria-hidden="true" className="text-sm font-semibold uppercase leading-tight tracking-wide text-plate">
+              Tours &amp; Travels
+            </span>
+          </p>
           <address className="mt-3 not-italic leading-relaxed text-white/90">
             {BUSINESS.streetAddress}
             <br />

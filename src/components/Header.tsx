@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { MAIN_NAV, isGroup } from "@/config/nav";
@@ -42,9 +43,24 @@ export function Header() {
   return (
     <header className="relative z-30 bg-navy text-white">
       <div className="container-page flex items-center justify-between gap-3 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold leading-tight sm:text-xl">
-          <span aria-hidden="true" className="inline-block h-6 w-1.5 rounded-sm bg-plate" />
-          {BUSINESS.name}
+        {/* Logo: 44px tall on phones, 52px from lg. The alt carries the full name; the small
+            "Tours & Travels" keeps the rest of the name as text on the page (hidden from screen
+            readers so the link is not read twice). */}
+        <Link href="/" className="flex shrink-0 items-center gap-2">
+          <Image
+            src="/logo/mr-nice-logo-white.webp"
+            alt={BUSINESS.name}
+            width={145}
+            height={52}
+            sizes="(min-width: 1024px) 145px, 123px"
+            loading="eager"
+            fetchPriority="high"
+            className="h-11 w-auto lg:h-13"
+          />
+          <span aria-hidden="true" className="text-xs font-semibold uppercase leading-tight tracking-wide whitespace-nowrap text-plate sm:text-sm">
+            Tours &amp;
+            <br className="sm:hidden" /> Travels
+          </span>
         </Link>
 
         {/* Desktop menu */}

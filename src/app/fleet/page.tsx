@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { VehicleList } from "@/components/VehicleList";
 import { PageIntro, Section } from "@/components/PageBlocks";
 import { VehicleGrid } from "@/components/VehicleCard";
 import { TAXI_ENABLED } from "@/config/site";
@@ -17,7 +18,7 @@ export const metadata = pageMetadata({
 });
 
 const GROUPS = [
-  { id: "cars", title: "Cars", type: "car" as const, href: "/self-drive-car-rental-goa/", link: "Self-drive car rental" },
+  { id: "cars", title: "Self-drive cars", type: "car" as const, href: "/self-drive-car-rental-goa/", link: "Self-drive car rental" },
   { id: "bikes", title: "Bikes and scooters", type: "bike" as const, href: "/bike-rental-goa/", link: "Bike and scooter rental" },
   ...(TAXI_ENABLED ? [{ id: "taxis", title: "Taxi", type: "taxi" as const, href: "/taxi-service-goa/", link: "Taxi service" }] : []),
 ];
@@ -31,7 +32,17 @@ export default function FleetPage() {
       </PageIntro>
       {GROUPS.map((g, i) => (
         <Section key={g.id} id={g.id} title={g.title}>
-          <VehicleGrid vehicles={vehiclesByType(g.type)} priorityFirstImage={i === 0} />
+          {g.type === "car" || g.type === "bike" ? (
+            // "Book" opens the car or bike page with that vehicle selected in the booking form.
+            <VehicleList
+              type={g.type}
+              listId={`fleet-${g.id}`}
+              bookHref={(id) => `${g.href}?vehicle=${id}#book`}
+              priorityFirstImage={i === 0}
+            />
+          ) : (
+            <VehicleGrid vehicles={vehiclesByType(g.type)} priorityFirstImage={i === 0} />
+          )}
           <p className="mt-4">
             <Link href={g.href} className="font-semibold text-navy underline">
               {g.link}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, TAXI_ENABLED } from "@/config/site";
-import { findVehicle, vehicleLabel, vehiclesByType } from "@/data/vehicles";
+import { findVehicle, taxiCapacity, vehicleLabel, vehiclesByType } from "@/data/vehicles";
 import { pushAndNavigate } from "@/lib/track";
 
 export type BookingTab = "car" | "bike" | "taxi";
@@ -89,6 +89,26 @@ export function BookingForm({ defaultTab, defaultVehicleId, defaultTripType, tri
   const vehicles = vehiclesByType(tab);
   const id = (name: string) => `${uid}-${name}`;
 
+  // "Book" links on vehicle cards (a[data-book-vehicle]) and ?vehicle=<id> in the URL
+  // select that vehicle here. The link itself scrolls to the form (#book).
+  useEffect(() => {
+    function pick(vehicleIdToPick: string | null) {
+      const v = findVehicle(vehicleIdToPick ?? undefined);
+      if (!v || (v.type === "taxi" && !TAXI_ENABLED)) return;
+      setTab(v.type);
+      setVehicleId(v.id);
+      setError("");
+    }
+    const fromUrl = new URLSearchParams(window.location.search).get("vehicle");
+    if (fromUrl) queueMicrotask(() => pick(fromUrl));
+    function onClick(e: MouseEvent) {
+      const link = e.target instanceof Element ? e.target.closest("a[data-book-vehicle]") : null;
+      if (link) pick(link.getAttribute("data-book-vehicle"));
+    }
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   function selectTab(next: BookingTab) {
     if (next === tab) return;
     setTab(next);
@@ -133,7 +153,6 @@ export function BookingForm({ defaultTab, defaultVehicleId, defaultTripType, tri
         `Date: ${formatDate(date)}`,
         `Time: ${time}`,
         `Passengers: ${get("passengers")}`,
-        `Name: ${get("name")}`,
       ];
     } else {
       const pickup = toDate(get("pickupDate"), get("pickupTime"));
@@ -156,14 +175,14 @@ export function BookingForm({ defaultTab, defaultVehicleId, defaultTripType, tri
         `Pickup: ${formatDate(get("pickupDate"))}, ${get("pickupTime")}`,
         `Return: ${formatDate(get("returnDate"))}, ${get("returnTime")}`,
         `Pickup place: ${placeText}`,
-        `Name: ${get("name")}`,
       ];
     }
 
-    lines.push("", "Please confirm availability and price.");
+    lines.push("", "Please confirm availability and the rate.");
     setError("");
     const url = `https://wa.me/${BUSINESS.whatsappE164}?text=${encodeURIComponent(lines.join("\n"))}`;
     // Only service, vehicle and location are tracked. Never names, phone numbers or dates.
+    // The form asks for no name: WhatsApp already shows who sent the message.
     pushAndNavigate({ event: "booking_form_submit", service: SERVICE_KEY[tab], vehicle: vehicleName, location: "BookingForm" }, url);
   }
 
@@ -220,17 +239,16 @@ export function BookingForm({ defaultTab, defaultVehicleId, defaultTripType, tri
         </div>
 
         {tab === "taxi" ? (
-          <TaxiFields id={id} tripType={tripType} setTripType={setTripType} dropRequired={dropRequired} />
+          <TaxiFields
+            id={id}
+            tripType={tripType}
+            setTripType={setTripType}
+            dropRequired={dropRequired}
+            capacity={taxiCapacity(findVehicle(vehicleId))}
+          />
         ) : (
           <SelfDriveFields key={tab} id={id} pickupPlace={pickupPlace} setPickupPlace={setPickupPlace} />
         )}
-
-        <div className="sm:col-span-2">
-          <label htmlFor={id("name")} className={labelClass}>
-            Your name
-          </label>
-          <input id={id("name")} name="name" type="text" required autoComplete="name" className={inputClass} />
-        </div>
 
         {error && (
           <p role="alert" className="rounded-lg border border-red-700 bg-red-50 p-3 text-sm font-medium text-red-800 sm:col-span-2">
@@ -326,12 +344,33 @@ function SelfDriveFields({
   );
 }
 
+/**
+ * Hint when the group is bigger than the chosen taxi takes (limits from src/data/vehicles.ts):
+ * names the taxis that do fit, or, above the largest, asks the customer to message us.
+ */
+function capacityHint(passengers: number, capacity: number | null): string {
+  if (!Number.isFinite(passengers) || passengers < 1) return "";
+  const taxis = vehiclesByType("taxi").filter((v) => taxiCapacity(v) !== null);
+  const largest = taxis.reduce((m, v) => Math.max(m, taxiCapacity(v) ?? 0), 0);
+  const tooMany = capacity !== null ? passengers > capacity : passengers > largest;
+  if (!tooMany) return "";
+  const fits = taxis.filter((v) => (taxiCapacity(v) ?? 0) >= passengers).map((v) => v.name);
+  if (fits.length > 0) {
+    const list = fits.length === 1 ? fits[0] : `${fits.slice(0, -1).join(", ")} or ${fits[fits.length - 1]}`;
+    return `For ${passengers} passengers choose ${list}`;
+  }
+  return `Our taxis take up to ${largest} passengers. For ${passengers} passengers, message us on WhatsApp.`;
+}
+
 function TaxiFields({
   id,
   tripType,
   setTripType,
   dropRequired,
-}: FieldIds & { tripType: string; setTripType: (v: string) => void; dropRequired: boolean }) {
+  capacity,
+}: FieldIds & { tripType: string; setTripType: (v: string) => void; dropRequired: boolean; capacity: number | null }) {
+  const [passengers, setPassengers] = useState(1);
+  const hint = capacityHint(passengers, capacity);
   return (
     <>
       <div className="sm:col-span-2">
@@ -389,8 +428,13 @@ function TaxiFields({
           max={20}
           defaultValue={1}
           required
+          onChange={(e) => setPassengers(e.target.valueAsNumber)}
+          aria-describedby={id("passengersHint")}
           className={inputClass}
         />
+        <p id={id("passengersHint")} aria-live="polite" className="mt-1 text-sm font-medium text-navy empty:hidden">
+          {hint}
+        </p>
       </div>
     </>
   );

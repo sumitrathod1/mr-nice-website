@@ -13,11 +13,12 @@ The booking form builds a WhatsApp message in the browser. Nothing is sent to or
 | Turn the taxi service on or off | `src/config/site.ts` (`TAXI_ENABLED`) |
 | Self-drive delivery at the airports (off until confirmed) | `src/config/site.ts` (`AIRPORT_SELF_DRIVE_DELIVERY`) |
 | Contact email, Google Maps and Google reviews links | `src/config/site.ts` (`BUSINESS.email`, `EXTERNAL_LINKS`) |
-| Taxi trip pages on/off (sightseeing, Dudhsagar, outstation) | `src/config/trips.ts` |
+| Taxi trip pages on/off (North/South Goa tours, Dudhsagar, outstation) | `src/config/trips.ts` |
+| Sightseeing tour content (stops, pickup, not included, FAQs) | `src/data/tour-pages.ts` |
 | Header and footer menus | `src/config/nav.ts` |
 | "Last updated" date on policy pages | `src/config/legal.ts` |
 | Google Tag Manager ID | `src/config/site.ts` (`GTM_ID`) |
-| Vehicles (categories, seats, prices, photos) | `src/data/vehicles.ts` |
+| Vehicles (car models and categories, seats, prices, photos) | `src/data/vehicles.ts` |
 | FAQs (grouped: self-drive, bikes, taxi, booking) | `src/data/faqs.ts` |
 | Sedan / Ertiga / Innova page text | `src/data/taxi-pages.ts` |
 | Trip page text | `src/data/trip-pages.ts` |
@@ -32,7 +33,7 @@ All missing content is listed in `CONTENT-TODO.md`.
 
 - `TAXI_ENABLED = false` removes everything taxi: the taxi pages (they return 404), the Taxi menu and footer column, the taxi service card, the Taxi tab in the booking form, taxi FAQs, taxi wording in titles and descriptions, and the taxi pages in the sitemap. The airport page also disappears unless airport self-drive delivery is on.
 - `AIRPORT_SELF_DRIVE_DELIVERY = false` (the default until confirmed): the self-drive pickup places are only the shop and a hotel, and no page claims airport delivery of self-drive vehicles. The home "Airport taxi" card and the airport page cover taxi transfers only. Set it to `true` to add the airport options and the self-drive section of the airport page.
-- Trips in `src/config/trips.ts`: a trip with `enabled: false` returns 404 and is left out of the sitemap, menu and footer. All three are off until the owner confirms them.
+- Trips in `src/config/trips.ts`: a trip with `enabled: false` returns 404 and is left out of the sitemap, menu and footer. The North and South Goa sightseeing tours are on (template `TourPage` in `src/components/TaxiTemplates.tsx`); Dudhsagar and outstation are off until the owner confirms them. `/taxi-service-goa/goa-sightseeing/` redirects (301) to the North Goa tour via `redirects()` in `next.config.ts`.
 
 New taxi pages: call `requireTaxi()` (or `requireTrip(slug)`) from `src/lib/taxi.ts` at the top of the page and add the route to `src/config/routes.ts` with `taxi: true`.
 
@@ -123,5 +124,10 @@ FAQPage schema only includes questions whose answer is real text. Answers that s
 - Colours: navy `#0B2545`, plate yellow `#F5C518`, background `#FAFAF7`, text `#1F2937`, WhatsApp green `#25D366` (WhatsApp buttons only).
 - WhatsApp buttons use dark text (`#062A14`, contrast 7.85:1), because white text on `#25D366` is only 1.98:1 and fails WCAG AA.
 - System fonts only (no web fonts).
-- Photos: no stock or AI images. Real vehicle photos are in `public/photos/`, one per category in `src/data/vehicles.ts` (`image` with `src`, `width`, `height`, `alt`); categories without one show a `PlaceholderImage` ("Photo coming soon"). Home service cards reuse those photos (Self-drive cars, Bikes & scooters, Taxi); the airport card keeps its SVG icon. Only the first image on each page loads eagerly with high fetch priority; the rest lazy-load. The hero and shop-front photos are not rendered at all until set in `src/data/photos.ts`. Mark any picture that is not a real photo of this business as representative, so it shows a "Representative image" label.
+- Self-drive cars: one entry per model, grouped Hatchback / SUV / 7-seater / Premium. `src/components/VehicleList.tsx` renders the groups with filter chips (radio buttons filtered by CSS `:has`, no extra JavaScript). Each card has "Rates on WhatsApp" and "Book": on the car page Book scrolls to the form and selects the car; elsewhere it links to `/self-drive-car-rental-goa/?vehicle=<id>#book`.
+- Bikes and scooters: one entry per model (Honda Activa 6G, Honda Dio, Yamaha Fascino 125, Royal Enfield), with All / Scooters / Bikes chips from the same `VehicleList`. Cards show the type (Scooter or Bike), "Rates on WhatsApp" and "Book" (on other pages it links to `/bike-rental-goa/?vehicle=<id>#book`).
+- Taxi capacity (owner confirmed): Sedan up to 4, Ertiga up to 6, Innova up to 7, from `seats` in `src/data/vehicles.ts`. Shown on taxi cards, taxi pages and the tour pages; the booking form's taxi tab suggests a bigger taxi when the passenger count is over the chosen one's limit.
+- Logo and icons: made by `node --no-warnings scripts/generate-brand-assets.mjs` from the owner's files in `D:\Rupesh\Images\Logo` (read only). It writes `public/logo/mr-nice-logo-white.{webp,png}` (header 44px / 52px from lg, footer 48px), `src/app/favicon.ico` (16/32/48), `src/app/icon.png` (512), `src/app/apple-icon.png` (180, opaque), and `src/app/opengraph-image.png` = `twitter-image.png` (1200x630, phone from `site.ts`). Re-run it if the logo or phone number changes. `pageMetadata()` names the share image explicitly so every page keeps it. Share-image URLs become absolute once `SITE_URL` has the real domain (`metadataBase`).
+- Prices: none at launch (owner's decision). No prices, fares or deposit amounts anywhere. Self-drive cards show "Rates on WhatsApp"; a price per day appears only when `pricePerDay` is set in `src/data/vehicles.ts`. Taxi fare wording is `TAXI_FARE_TEXT` in `src/data/faqs.ts`.
+- Photos: no stock images. Real vehicle photos are in `public/photos/`, set per vehicle in `src/data/vehicles.ts` (`image` with `src`, `width`, `height`, `alt`); vehicles without one show a `PlaceholderImage` ("Photo coming soon"). Real photo first: an AI image (`public/photos/ai/`) is used only when no real photo of that model exists (cars: Creta, Thar hardtop; scooters: Activa 6G, Dio), with `imageIsAI: true`, a visible "Representative image" badge and alt text ending "(representative image)". Never a taxi (yellow-plate) photo on a self-drive card. Home service cards reuse vehicle photos (Self-drive cars: the red Thar; Bikes & scooters: the Royal Enfield; Taxi: the Ertiga); the airport card keeps its SVG icon. Only the first image on each page loads eagerly with high fetch priority; the rest lazy-load. The hero and shop-front photos are not rendered at all until set in `src/data/photos.ts`. Mark any picture that is not a real photo of this business as representative, so it shows a "Representative image" label.
 - Menus use native `<details>`/`<summary>`: they open on click, Enter and Space without JavaScript. A tiny inline script in `Header.tsx` closes other menus, closes on outside click and Escape, and closes the menu after a link is chosen.

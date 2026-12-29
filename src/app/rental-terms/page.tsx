@@ -44,7 +44,10 @@ export default function RentalTermsPage() {
         <p>We accept {PAYMENT_TEXT}.</p>
 
         <h2 id="deposit">Deposit</h2>
-        <p>[DEPOSIT]</p>
+        <p>
+          A refundable security deposit is required for every self-drive rental. We tell you the amount on call or WhatsApp before you book. Payment by
+          {PAYMENT_TEXT}. It is returned when the vehicle comes back and is checked.
+        </p>
 
         <h2 id="fuel">Fuel</h2>
         <p>[FUEL POLICY]</p>

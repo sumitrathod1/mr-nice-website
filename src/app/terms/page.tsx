@@ -32,8 +32,8 @@ export default function TermsPage() {
 
         <h2>Information on the website</h2>
         <p>
-          We try to keep the information correct, but vehicle types, availability and details can change. Text in square brackets, such as [PRICE], is
-          still being confirmed. Please check the details with us before you book.
+          We try to keep the information correct, but vehicle types, availability and details can change. Text in square brackets is still being
+          confirmed. Rates are not listed on the website. Please check the details with us before you book.
         </p>
 
         <h2>Booking requests</h2>
@@ -47,7 +47,7 @@ export default function TermsPage() {
         </p>
 
         <h2>Prices and payment</h2>
-        <p>We confirm the price before you book. We accept {PAYMENT_TEXT}. When to pay: [PAYMENT TIMING]</p>
+        <p>We tell you the rate on call or WhatsApp before you book. We accept {PAYMENT_TEXT}. When to pay: [PAYMENT TIMING]</p>
 
         {TAXI_ENABLED && (
           <>

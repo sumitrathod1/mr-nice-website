@@ -88,6 +88,9 @@ export const FULL_ADDRESS = `${BUSINESS.streetAddress}, ${BUSINESS.locality}, ${
 /** "cash or UPI" */
 export const PAYMENT_TEXT = BUSINESS.paymentMethods.join(" or ");
 
+/** Alt text of the share image (src/app/opengraph-image.png, made by scripts/generate-brand-assets.mjs). */
+export const OG_IMAGE_ALT = `${BUSINESS.name} logo. Self-drive cars, bikes and taxi in Nerul, Goa. Phone ${BUSINESS.phoneDisplay}.`;
+
 /** Absolute URL for a site path. Paths end with "/" because trailingSlash is on. */
 export function absoluteUrl(path: string = "/"): string {
   const clean = path.startsWith("/") ? path : `/${path}`;

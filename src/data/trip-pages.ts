@@ -2,8 +2,11 @@ import type { TripSlug } from "@/config/trips";
 import type { TripType } from "@/components/BookingForm";
 import type { Faq } from "./faqs";
 
+/** Trips that use the generic trip template (the sightseeing tours have their own: tour-pages.ts). */
+export type GenericTripSlug = Exclude<TripSlug, "north-goa-tour" | "south-goa-tour">;
+
 export type TripPageContent = {
-  slug: TripSlug;
+  slug: GenericTripSlug;
   metaTitle: string;
   metaDescription: string;
   h1: string;
@@ -17,46 +20,11 @@ export type TripPageContent = {
 };
 
 /*
- * Trip pages. All three trips are [UNCONFIRMED] and switched off in
+ * Trip pages. Both trips are [UNCONFIRMED] and switched off in
  * src/config/trips.ts, so these pages return 404 until enabled.
  * Only general, checkable place facts. No fares, durations or permit claims.
  */
-export const TRIP_PAGES: Record<TripSlug, TripPageContent> = {
-  "goa-sightseeing": {
-    slug: "goa-sightseeing",
-    metaTitle: "Goa Sightseeing Taxi: North and South Goa",
-    metaDescription:
-      "See North Goa or South Goa by taxi with a driver from Nerul. Choose a Sedan, Ertiga or Innova and ask for a sightseeing quote on WhatsApp.",
-    h1: "Goa sightseeing by taxi",
-    intro: [
-      "Spend a day seeing Goa with a driver, so you can look out of the window instead of at the map.",
-      "Goa has two districts, North Goa and South Goa, and each has its own feel.",
-    ],
-    about: [
-      {
-        title: "North Goa",
-        paragraphs: [
-          "North Goa has the busiest beaches, such as Calangute, Baga and Anjuna, and old forts such as Aguada and Chapora.",
-          "Stops on our North Goa tour: [NORTH GOA STOPS]",
-        ],
-      },
-      {
-        title: "South Goa",
-        paragraphs: [
-          "South Goa is calmer, with long beaches such as Colva, Benaulim and Palolem.",
-          "Stops on our South Goa tour: [SOUTH GOA STOPS]",
-        ],
-      },
-    ],
-    vehicleIntro: "Pick the taxi by the size of your group.",
-    details: { duration: "[DURATION]", pickupAreas: "[PICKUP AREAS]", included: "[WHAT'S INCLUDED]" },
-    tripType: "Sightseeing",
-    faqs: [
-      { question: "Can we see North and South Goa on the same day?", answer: "[CONFIRM: NORTH AND SOUTH IN ONE DAY]" },
-      { question: "Are entry tickets part of the sightseeing price?", answer: "[WHAT'S INCLUDED]" },
-      { question: "Can we change the stops on the day?", answer: "[CONFIRM: CHANGING STOPS]" },
-    ],
-  },
+export const TRIP_PAGES: Record<GenericTripSlug, TripPageContent> = {
   "dudhsagar-trip": {
     slug: "dudhsagar-trip",
     metaTitle: "Dudhsagar Falls Trip by Taxi from Nerul",

@@ -4,10 +4,9 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactButtonPair } from "@/components/ContactButtons";
 import { FAQ } from "@/components/FAQ";
 import { BulletBox, PageIntro, RelatedLinks, Section, Steps, type RelatedLink } from "@/components/PageBlocks";
-import { VehicleGrid } from "@/components/VehicleCard";
+import { VehicleList } from "@/components/VehicleList";
 import { AIRPORT_PAGE_ENABLED, AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, PAYMENT_TEXT } from "@/config/site";
 import { BIKE_FAQS } from "@/data/faqs";
-import { vehiclesByType } from "@/data/vehicles";
 import { pageMetadata } from "@/lib/seo";
 
 const PATH = "/bike-rental-goa/";
@@ -51,7 +50,7 @@ export default function BikeRentalPage() {
       </PageIntro>
 
       <Section id="two-wheelers" title="Scooters and bikes" intro="We confirm which scooter or bike is free when you message us.">
-        <VehicleGrid vehicles={vehiclesByType("bike")} priorityFirstImage />
+        <VehicleList type="bike" listId="bike-list" bookHref={() => "#book"} priorityFirstImage />
       </Section>
 
       <Section id="before-you-ride" title="Before you ride" narrow>

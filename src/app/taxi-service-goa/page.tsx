@@ -8,7 +8,7 @@ import { PageIntro, RelatedLinks, Section } from "@/components/PageBlocks";
 import { VehicleGrid } from "@/components/VehicleCard";
 import { AIRPORT_PAGE_ENABLED, BUSINESS } from "@/config/site";
 import { enabledTrips, tripPath } from "@/config/trips";
-import { TAXI_FAQS } from "@/data/faqs";
+import { TAXI_FARE_TEXT, TAXI_FAQS } from "@/data/faqs";
 import { vehiclesByType } from "@/data/vehicles";
 import { taxiServiceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -72,18 +72,18 @@ export default function TaxiHubPage() {
       </Section>
 
       {trips.length > 0 && (
-        <Section id="trips" title="Trips">
-          <RelatedLinks links={trips.map((t) => ({ href: tripPath(t.slug), label: t.title, text: "Trip details and booking." }))} />
+        <Section id="trips" title="Sightseeing tours and trips">
+          <RelatedLinks links={trips.map((t) => ({ href: tripPath(t.slug), label: t.title, text: t.summary }))} />
         </Section>
       )}
 
       <Section id="fares" title="Fares" narrow>
-        <p className="text-lg">We do not show fixed fares here, because every trip is different. Send your trip on WhatsApp for a quote.</p>
+        <p className="text-lg">{TAXI_FARE_TEXT}</p>
         <WhatsAppButton
           location="TaxiFares"
           service="taxi"
           label="Send your trip on WhatsApp"
-          message="Hello, I would like a taxi quote. Pickup: , Drop: , Date: , Time: , Passengers: "
+          message="Hello, I would like a taxi quote. Pickup: , Drop: , Date: "
           className="mt-4"
         />
       </Section>

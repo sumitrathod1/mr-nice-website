@@ -21,7 +21,7 @@ export type TaxiPageContent = {
 
 /*
  * Each taxi page has its own wording. Facts we do not have yet are placeholders:
- * seats, tolls, parking, waiting and night charges. See CONTENT-TODO.md.
+ * tolls, parking, waiting and night charges. Passenger limits come from src/data/vehicles.ts. See CONTENT-TODO.md.
  */
 export const TAXI_PAGES: Record<TaxiSlug, TaxiPageContent> = {
   sedan: {
@@ -48,7 +48,7 @@ export const TAXI_PAGES: Record<TaxiSlug, TaxiPageContent> = {
       { type: "Sightseeing", text: "See beaches, forts and churches as a couple, at your own pace." },
     ],
     faqs: [
-      { question: "How many people fit in the sedan?", answer: "[SEATS]" },
+      { question: "How many people fit in the sedan?", answer: "Up to 4 passengers. For a bigger group, choose the Ertiga (up to 6) or the Innova (up to 7)." },
       { question: "Is the sedan big enough for two large suitcases?", answer: "[LUGGAGE: SEDAN]" },
       { question: "Does the sedan have air conditioning?", answer: "[AC: CONFIRM]" },
       { question: "Can I keep the sedan for a full day?", answer: "Yes. Choose \"Full day\" as the trip type in the booking form and we send you a quote." },
@@ -79,7 +79,7 @@ export const TAXI_PAGES: Record<TaxiSlug, TaxiPageContent> = {
       { type: "Sightseeing", text: "Visit Goa's well-known spots without anyone having to drive." },
     ],
     faqs: [
-      { question: "How many seats does the Ertiga have?", answer: "[SEATS]" },
+      { question: "How many passengers can travel in the Ertiga?", answer: "Up to 6 passengers. For 7, choose the Innova." },
       { question: "Can you fit a child seat in the Ertiga?", answer: "[CHILD SEAT: CONFIRM]" },
       { question: "How much luggage fits with a full family on board?", answer: "[LUGGAGE: ERTIGA]" },
       { question: "Is the Ertiga a good choice for a family airport pickup?", answer: "Yes. It is the taxi we suggest for families. Send your flight details on WhatsApp for a quote." },
@@ -110,7 +110,7 @@ export const TAXI_PAGES: Record<TaxiSlug, TaxiPageContent> = {
       { type: "Sightseeing", text: "Tour Goa as one group instead of splitting into two cars." },
     ],
     faqs: [
-      { question: "How many people can travel in the Innova?", answer: "[SEATS]" },
+      { question: "How many people can travel in the Innova?", answer: "Up to 7 passengers." },
       { question: "Is the Innova the right taxi for a lot of luggage?", answer: "Yes. It is our choice for larger groups with luggage. Tell us how many bags you have when you book." },
       { question: "Can the Innova pick us up from Mopa late at night?", answer: "[NIGHT CHARGE]" },
     ],

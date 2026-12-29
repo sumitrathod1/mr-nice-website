@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
         <h2>What we collect</h2>
         <h3>When you contact or book with us</h3>
         <p>
-          You send us your name, your phone number and your booking details (vehicle, dates, times and places) on WhatsApp or by phone. The booking form
+          When you message or call us, we receive your phone number (and your WhatsApp profile name) and the booking details you send us (vehicle, dates, times and places). The booking form
           on this website only fills in a WhatsApp message for you. You decide whether to send it.
         </p>
         <h3>When you collect a self-drive vehicle</h3>

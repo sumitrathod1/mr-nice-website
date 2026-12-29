@@ -4,7 +4,19 @@ Every placeholder on the site is listed here. Nothing below was invented: each i
 Placeholders are shown on the page in `[SQUARE BRACKETS]`. Search the code for `[` to find them.
 
 FAQ answers that still contain a placeholder are shown on the page but are **left out of the FAQPage schema** until real text replaces them.
-Line numbers are as of Phase 3 (vehicle photos added).
+Line numbers are as of Phase 3 (vehicle photos and launch pricing decision added).
+
+## Pricing at launch (decided)
+
+**No prices, fares or deposit amounts are shown anywhere on the site at launch.** Rates and the deposit amount are given on call or WhatsApp.
+
+- Self-drive cards show a "Rates on WhatsApp" button (message: "Hi, please share the rate for <model or category>, dates: "). A price per day appears only if `pricePerDay` is set in `src/data/vehicles.ts`; no code change is needed to add prices later.
+- Taxi pages say: "Fares depend on the trip. Send your pickup, drop and date on WhatsApp for a quote." (`TAXI_FARE_TEXT` in `src/data/faqs.ts`).
+- The remaining placeholders below that touch money (`[TOLLS]`, `[PARKING]`, `[WAITING]`, `[NIGHT CHARGE]`, `[LATE RETURN FEE]`, `[DRIVER ALLOWANCE]`, helmet charge) should be answered as rules or included / not included, **without amounts**, while this decision stands.
+
+| File:line | Item | What is needed |
+| --------- | ---- | -------------- |
+| `src/app/rental-terms/page.tsx`:46–51 | Deposit refund timing | Confirm with the owner **when** the deposit is returned (at return, or within a set time after the check). The page now says only that it is returned when the vehicle comes back and is checked. |
 
 ## 1. Site settings: `src/config/site.ts`
 
@@ -22,27 +34,33 @@ Line numbers are as of Phase 3 (vehicle photos added).
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 19 | goa-sightseeing `[UNCONFIRMED]`, `enabled: false` | Confirm the trip is offered, then set `enabled: true`. Page content: `src/data/trip-pages.ts` (section 9). |
-| 20 | dudhsagar-trip `[UNCONFIRMED]`, `enabled: false` | Same. |
-| 21 | outstation-taxi `[UNCONFIRMED]`, `enabled: false` | Same. |
+| 22–33 | north-goa-tour, south-goa-tour, `enabled: true` | Live (owner's tour text). Content: `src/data/tour-pages.ts` (section 9a). The old `/taxi-service-goa/goa-sightseeing/` URL now redirects (301) to the North Goa tour (`next.config.ts`). |
+| 34 | dudhsagar-trip `[UNCONFIRMED]`, `enabled: false` | Confirm the trip is offered, then set `enabled: true`. Page content: `src/data/trip-pages.ts` (section 9). |
+| 35 | outstation-taxi `[UNCONFIRMED]`, `enabled: false` | Same. |
 
 ## 3. Vehicles: `src/data/vehicles.ts`
 
-No model names for now. Categories are shown with `[CONFIRM]` until the owner confirms them (`confirm: true` → set to `false`).
+Self-drive cars are listed **by model** (owner's list), grouped as Hatchback, SUV, 7-seater and Premium with filter chips on `/self-drive-car-rental-goa/` and `/fleet/`. Seats are the manufacturer's standard for each model. Transmission and fuel are `null` (not shown). Two-wheelers are also listed by model (Honda Activa 6G, Honda Dio, Yamaha Fascino 125, Royal Enfield) with All / Scooters / Bikes chips on `/bike-rental-goa/` and `/fleet/`; cards show the type (Scooter or Bike) only, no engine details. Taxi passenger limits are confirmed by the owner: Sedan up to 4, Ertiga up to 6, Innova up to 7 (`seats` on the taxi entries).
 
 | Line | Item | What is needed |
 | ---- | ---- | -------------- |
-| 38–44 | Cars: Hatchback, Sedan, SUV, 7-seater `[CONFIRM]` | Confirm each car category is offered; remove any that are not. |
-| 46–49 | Two-wheelers: Scooter, Bike `[CONFIRM]` | Confirm each category. |
-| 38–49 | `[SEATS]`, `[TRANSMISSION]`, `[FUEL]` | Seats, Manual/Automatic, Petrol/Diesel/CNG/Electric for each self-drive category. |
-| 38–49 | `pricePerDay: null` → shows `[PRICE]` | Price per day in INR (`src/components/VehicleCard.tsx` line 34 shows `[PRICE]` until set). |
-| 52–56 | Taxi Sedan / Ertiga / Innova `[SEATS]` | Passenger seats of each taxi. |
-| 46–47 | Scooter photo: `yamaha-scooter-red-front` | Confirm the Yamaha scooter is rented out self-drive. If not, set `image: null`. |
-| 40, 43 | Self-drive Sedan and 7-seater: `image: null` | A real photo of a self-drive car in each category (no taxi photos). Placeholder shows until set. |
-| 52 | Taxi Sedan: `image: null` | A real photo of the sedan taxi. Placeholder shows until set. |
-| — | Garlanded white Toyota (`public/photos/toyota-white-garland-front.webp`, not used) | Its model, and whether it is a self-drive car or a taxi. Until then it is not shown anywhere. |
+| 70–91 | Seats per car model | Standard seats are shown (Swift, Baleno, Creta, Taisor 5; Thar hardtop/convertible 4; MINI Cooper 4; Ertiga, Innova Crysta, Innova Hycross, Fortuner 7). Confirm the variants: Innova Crysta and Hycross also come as 8-seaters. |
+| 70–91 | `transmission: null`, `fuel: null` | Optional: Manual/Automatic and Petrol/Diesel per model. Shown on the card once set. |
+| 70–102 | `pricePerDay: null` | Decided: no prices at launch, so keep `null` (card shows "Rates on WhatsApp"). Set a number later to show "₹… per day". |
+| 76–77 | Toyota Taisor: `image: null` | A real photo of the Taisor. The garlanded white Toyota (`public/photos/toyota-white-garland-front.webp`) looks like one: confirm its model and that it is a self-drive car, then use it here. |
+| 74–75 | Hyundai Creta: AI image (`public/photos/ai/hyundai-creta-ai.webp`) | A real photo of the Creta, to replace the representative image. |
+| 80–81 | Thar (hardtop): AI image (`public/photos/ai/mahindra-thar-hardtop-ai.webp`) | A real photo of the hardtop Thar, to replace the representative image. |
+| 94–95 | Honda Activa 6G: AI image (`public/photos/ai/honda-activa-ai.webp`) | A real photo of the Activa, to replace the representative image. |
+| 96–97 | Honda Dio: AI image (`public/photos/ai/honda-dio-ai.webp`) | A real photo of the Dio, to replace the representative image. |
+| 98–100 | Yamaha Fascino 125: real photo `yamaha-scooter-red-front` | The photo looks like a Fascino. Confirm it is the 125 and is rented out self-drive. If not, set `image: null` (the unused AI image is still in `D:\Rupesh\Images\self-drive\yamaha-fascino.webp`). |
+| 101–102 | Royal Enfield: real photo `royal-enfield-classic-red-side` | Named just "Royal Enfield": the photo shows a Classic but not clearly a 350. Confirm the model (Classic 350?) and rename it. |
+| 105 | Taxi Sedan: `image: null` | A real photo of the sedan taxi. Placeholder shows until set. |
 
-Vehicle photos are in `public/photos/` (WebP, metadata stripped). Each `image` has `src`, `width`, `height` and plain `alt`; set `representative: true` only for a photo that is not the business's own vehicle. Files with "taxi" in the name go on taxi cards only. Never use `ertiga-taxi-white-angle` on a taxi card (it shows a self-drive plate).
+Photo rules:
+- **Real photo first.** An AI image (`public/photos/ai/`) is used only when no real photo of that model exists. Every AI image has `imageIsAI: true`, shows a "Representative image" badge on the card, and its alt text ends "(representative image)". Replace each one as soon as a real photo arrives.
+- Real photos are in `public/photos/` (WebP, metadata stripped). Each `image` has `src`, `width`, `height` and plain `alt`.
+- **Never a taxi (yellow-plate) photo on a self-drive card.** `ertiga-taxi-white-angle` has a black self-drive plate: it is used for the self-drive Ertiga only, never on a taxi card. Taxi cards use `ertiga-taxi-garland-front` and `innova-crysta-taxi-front`.
+- `public/photos/thar-red-side-angle.webp` is a copy with the windscreen registration sticker and a plate reflection on the door blurred (the source file is unchanged). `thar-red-front` is still not used (a background taxi's plate is partly legible).
 
 ## 4. Photos: `src/data/photos.ts`
 
@@ -58,47 +76,45 @@ Vehicle photos are in `public/photos/` (WebP, metadata stripped). Each `image` h
 | ---- | ----------- | -------------- |
 | 46 | `My hotel [CONFIRM HOTEL DELIVERY]` | Confirm hotel delivery of self-drive vehicles. If not offered, remove the hotel option; if offered, remove the marker. |
 
+The form no longer asks for the customer's name (WhatsApp already shows who sent the message); the WhatsApp message has no "Name" line.
+
 ## 6. General FAQs: `src/data/faqs.ts`
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 25 | `[DEPOSIT]` | Car deposit amount and how it is returned. |
-| 29 | `[FUEL POLICY]` | Fuel rule for cars. |
-| 33 | `[MIN AGE]` | Minimum age to rent a car. |
-| 39 | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
-| 53 | `[HELMETS: CONFIRM]` | Whether helmets come with scooters and bikes (how many, any charge). |
-| 57 | `[AREA LIMITS]` | Where bikes may be ridden. |
-| 61 | `[DEPOSIT]` | Scooter/bike deposit. |
-| 81 | `[TOLLS]`, `[PARKING]` | Whether taxi fares include tolls and parking. |
-| 85 | `[NIGHT CHARGE]` | Night charge for taxis, if any. |
-| 101 | `[PAYMENT TIMING]` | When the customer pays (advance, at pickup, at return). |
-| 105 | `[CANCELLATION RULES]` | Short answer on cancelling. |
+| 43 | `[FUEL POLICY]` | Fuel rule for cars. |
+| 47 | `[MIN AGE]` | Minimum age to rent a car. |
+| 53 | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
+| 67 | `[HELMETS: CONFIRM]` | Whether helmets come with scooters and bikes (how many; whether extra, no amount). |
+| 71 | `[AREA LIMITS]` | Where bikes may be ridden. |
+| 98 | `[TOLLS]`, `[PARKING]` | Whether taxi fares include tolls and parking (no amounts). |
+| 102 | `[NIGHT CHARGE]` | Whether taxis have a night charge (no amount). |
+| 118 | `[PAYMENT TIMING]` | When the customer pays (advance, at pickup, at return). |
+| 122 | `[CANCELLATION RULES]` | Short answer on cancelling. |
+
+The cost and deposit questions are answered (rates on WhatsApp or call; refundable deposit, amount shared before booking) and are in the FAQPage schema.
 
 ## 7. Rental terms: `src/app/rental-terms/page.tsx`
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 47 | `[DEPOSIT]` | Deposit amounts and refund of deposit. |
-| 50 | `[FUEL POLICY]` | Fuel rule (same level, full to full, etc.). |
-| 53 | `[LATE RETURN FEE]` | Charge for late return. |
-| 56 | `[DAMAGE POLICY]` | Who pays for damage, how it is assessed. |
-| 59 | `[FINES POLICY]` | Who pays traffic fines and challans issued during the rental. |
-| 62 | `[MIN AGE]` | Minimum age for cars and for two-wheelers. |
-| 65 | `[AREA LIMITS]` | Whether vehicles may leave Goa, any no-go areas. |
+| 53 | `[FUEL POLICY]` | Fuel rule (same level, full to full, etc.). |
+| 56 | `[LATE RETURN FEE]` | The late-return rule (no amount while prices are hidden). |
+| 59 | `[DAMAGE POLICY]` | Who pays for damage, how it is assessed. |
+| 62 | `[FINES POLICY]` | Who pays traffic fines and challans issued during the rental. |
+| 65 | `[MIN AGE]` | Minimum age for cars and for two-wheelers. |
+| 68 | `[AREA LIMITS]` | Whether vehicles may leave Goa, any no-go areas. |
 
 ## 8. Taxi pages: `src/data/taxi-pages.ts` and `src/components/TaxiTemplates.tsx`
 
 | File:line | Placeholder | What is needed |
 | --------- | ----------- | -------------- |
-| TaxiTemplates.tsx:19–22 | `[TOLLS]`, `[PARKING]`, `[WAITING]`, `[NIGHT CHARGE]` | What taxi fares include (shown on Sedan, Ertiga and Innova pages). |
-| taxi-pages.ts:51 | Sedan `[SEATS]` | Seats. |
+| TaxiTemplates.tsx:20–23 | `[TOLLS]`, `[PARKING]`, `[WAITING]`, `[NIGHT CHARGE]` | What taxi fares include, as included / not included (no amounts). Shown on Sedan, Ertiga and Innova pages. |
 | taxi-pages.ts:52 | `[LUGGAGE: SEDAN]` | How much luggage fits. |
 | taxi-pages.ts:53 | `[AC: CONFIRM]` | Air conditioning. |
-| taxi-pages.ts:82 | Ertiga `[SEATS]` | Seats. |
 | taxi-pages.ts:83 | `[CHILD SEAT: CONFIRM]` | Child seat available? |
 | taxi-pages.ts:84 | `[LUGGAGE: ERTIGA]` | Luggage space with a full family. |
-| taxi-pages.ts:113 | Innova `[SEATS]` | Seats. |
-| taxi-pages.ts:115 | `[NIGHT CHARGE]` | Late-night Mopa pickup charge. |
+| taxi-pages.ts:115 | `[NIGHT CHARGE]` | Whether a late-night Mopa pickup has a night charge (no amount). |
 
 ## 9. Trip pages (switched off): `src/data/trip-pages.ts`
 
@@ -106,19 +122,23 @@ Fill these in before enabling a trip in `src/config/trips.ts`.
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 40 | `[NORTH GOA STOPS]` | Stops on the North Goa tour. |
-| 47 | `[SOUTH GOA STOPS]` | Stops on the South Goa tour. |
-| 52, 79, 106 | `[DURATION]`, `[PICKUP AREAS]`, `[WHAT'S INCLUDED]` | For each trip. |
-| 55 | `[CONFIRM: NORTH AND SOUTH IN ONE DAY]` | Answer. |
-| 56 | `[WHAT'S INCLUDED]` | Are entry tickets included? |
-| 57 | `[CONFIRM: CHANGING STOPS]` | Can stops change on the day? |
-| 74, 83 | `[DROP POINT: CONFIRM]` | Where the Dudhsagar taxi stops and how visitors continue. Do not add permit claims without checking. |
-| 82 | `[SEASON: CONFIRM]` | When the Dudhsagar trip runs. |
-| 84 | `[WHAT TO BRING]` | Advice for Dudhsagar. |
-| 100, 109 | `[DESTINATIONS]` | Outstation destinations. |
-| 101 | `[CONFIRM: ONE-WAY AND RETURN]` | Trip types offered outstation. |
-| 110 | `[DRIVER ALLOWANCE]` | Driver food/stay on multi-day trips. |
-| 111 | `[TOLLS]` | Interstate taxes and tolls in the quote? |
+| 42, 51 | `[DROP POINT: CONFIRM]` | Where the Dudhsagar taxi stops and how visitors continue. Do not add permit claims without checking. |
+| 47, 74 | `[DURATION]`, `[PICKUP AREAS]`, `[WHAT'S INCLUDED]` | For each trip. |
+| 50 | `[SEASON: CONFIRM]` | When the Dudhsagar trip runs. |
+| 52 | `[WHAT TO BRING]` | Advice for Dudhsagar. |
+| 68, 77 | `[DESTINATIONS]` | Outstation destinations. |
+| 69 | `[CONFIRM: ONE-WAY AND RETURN]` | Trip types offered outstation. |
+| 78 | `[DRIVER ALLOWANCE]` | Driver food/stay on multi-day trips. |
+| 79 | `[TOLLS]` | Interstate taxes and tolls in the quote? |
+
+## 9a. Sightseeing tours (live): `src/data/tour-pages.ts`
+
+`/taxi-service-goa/north-goa-tour/` and `/taxi-service-goa/south-goa-tour/`. Stops, pickup/drop and "not included" are the owner's text, used as is. Pickup and drop for both tours: hotel or stay in North Goa (`TOUR_PICKUP_DROP`); Panjim is only a stop on the South Goa tour. Vehicle line shows the confirmed passenger limits. Tour timing (about 10 AM to 6 PM) is `TOUR_TIMING`. No prices: "Fare: send your hotel, date and group size on WhatsApp for a quote."
+
+| Line | Placeholder | What is needed |
+| ---- | ----------- | -------------- |
+| 64 | North Goa tour, Not included: `[CONFIRM: tolls/parking]` | Whether tolls and parking are included in the tour fare (included / not included, no amounts). |
+| 106 | South Goa tour, Not included: `[CONFIRM: tolls/parking]` | Same for the South Goa tour. |
 
 ## 10. Other pages
 

@@ -66,11 +66,11 @@ function airportService(): HomeService | null {
 const SERVICES: HomeService[] = [
   {
     title: "Self-drive cars",
-    description: "Drive yourself around Goa. Choose a car type and tell us your dates.",
+    description: "Drive yourself around Goa. Choose a car and tell us your dates.",
     href: "/self-drive-car-rental-goa/",
     linkLabel: "See self-drive cars",
     icon: <CarIcon />,
-    photo: photoOf("car-suv"),
+    photo: photoOf("car-mahindra-thar-convertible"),
   },
   {
     title: "Bikes & scooters",
@@ -78,7 +78,7 @@ const SERVICES: HomeService[] = [
     href: "/bike-rental-goa/",
     linkLabel: "See bikes and scooters",
     icon: <ScooterIcon />,
-    photo: photoOf("bike-bike"),
+    photo: photoOf("bike-royal-enfield"),
   },
   ...(TAXI_ENABLED
     ? [

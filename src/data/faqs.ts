@@ -10,6 +10,16 @@ export type FaqGroup = { id: string; title: string; items: Faq[] };
  * Page-specific FAQs (taxi vehicles, trips, airport) live in their own data files.
  */
 
+/*
+ * No prices, fares or deposit amounts are shown at launch (owner's decision).
+ * Rates and the deposit amount are given on call or WhatsApp.
+ */
+const RATES_ANSWER = "Rates depend on the vehicle, your dates and the season. Ask on WhatsApp or call us for the current rate.";
+const DEPOSIT_ANSWER =
+  "Yes. A refundable security deposit is required for every self-drive rental. We tell you the amount on call or WhatsApp before you book, and it is returned when the vehicle comes back and is checked.";
+/** Shown wherever a taxi fare would be. */
+export const TAXI_FARE_TEXT = "Fares depend on the trip. Send your pickup, drop and date on WhatsApp for a quote.";
+
 export const SELF_DRIVE_FAQS: Faq[] = [
   {
     question: "What do I need to rent a self-drive car?",
@@ -21,8 +31,12 @@ export const SELF_DRIVE_FAQS: Faq[] = [
     answer: "No. There is no kilometre limit.",
   },
   {
-    question: "Do I pay a security deposit for a car?",
-    answer: "[DEPOSIT]",
+    question: "How much does it cost?",
+    answer: RATES_ANSWER,
+  },
+  {
+    question: "Is there a deposit?",
+    answer: DEPOSIT_ANSWER,
   },
   {
     question: "Should I return the car with a full tank?",
@@ -57,16 +71,19 @@ export const BIKE_FAQS: Faq[] = [
     answer: "Yes, there is no kilometre limit. Please check where you may ride in our rental terms. [AREA LIMITS]",
   },
   {
-    question: "Is there a deposit for a scooter?",
-    answer: "[DEPOSIT]",
+    question: "How much does a scooter or bike cost?",
+    answer: RATES_ANSWER,
+  },
+  {
+    question: "Is there a deposit for a scooter or bike?",
+    answer: DEPOSIT_ANSWER,
   },
 ];
 
 export const TAXI_FAQS: Faq[] = [
   {
     question: "How much does a taxi cost?",
-    answer:
-      "Fares depend on the trip, so we do not list them here. Send your pickup, drop, date, time and number of passengers on WhatsApp and we reply with a quote.",
+    answer: TAXI_FARE_TEXT,
   },
   {
     question: "Which airports do you cover?",
@@ -121,6 +138,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
 export const HOME_FAQS: Faq[] = [
   SELF_DRIVE_FAQS[0],
   SELF_DRIVE_FAQS[1],
+  SELF_DRIVE_FAQS[2],
   BIKE_FAQS[1],
   ...(TAXI_ENABLED ? [TAXI_FAQS[0]] : []),
   BOOKING_FAQS[1],

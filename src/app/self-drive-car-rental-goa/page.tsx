@@ -4,10 +4,9 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactButtonPair } from "@/components/ContactButtons";
 import { FAQ } from "@/components/FAQ";
 import { BulletBox, PageIntro, RelatedLinks, Section, Steps, type RelatedLink } from "@/components/PageBlocks";
-import { VehicleGrid } from "@/components/VehicleCard";
+import { VehicleList } from "@/components/VehicleList";
 import { AIRPORT_PAGE_ENABLED, AIRPORT_SELF_DRIVE_DELIVERY, BUSINESS, PAYMENT_TEXT } from "@/config/site";
 import { SELF_DRIVE_FAQS } from "@/data/faqs";
-import { vehiclesByType } from "@/data/vehicles";
 import { pageMetadata } from "@/lib/seo";
 
 const PATH = "/self-drive-car-rental-goa/";
@@ -19,8 +18,8 @@ export const metadata = pageMetadata({
 });
 
 const STEPS = [
-  { title: "Pick a car type", text: "Look at the car types below and decide what fits your group and luggage." },
-  { title: "Send the form", text: "Add your pickup and return times. WhatsApp opens with everything filled in. We reply with the car and the price." },
+  { title: "Pick a car", text: "Look at the cars below and decide what fits your group and luggage." },
+  { title: "Send the form", text: "Add your pickup and return times. WhatsApp opens with everything filled in. We reply with the rate and confirm the car." },
   {
     title: "Collect the keys",
     text: AIRPORT_SELF_DRIVE_DELIVERY
@@ -55,8 +54,9 @@ export default function SelfDriveCarPage() {
         <p>We are {BUSINESS.hours.toLowerCase()}, and there is no kilometre limit.</p>
       </PageIntro>
 
-      <Section id="cars" title="Car types" intro="Pick the size that suits you. We confirm the exact car and the price on WhatsApp.">
-        <VehicleGrid vehicles={vehiclesByType("car")} priorityFirstImage />
+      <Section id="cars" title="Our self-drive cars" intro="Pick a type to filter the list. Ask for the rate on WhatsApp, or tap Book to fill in the form below.">
+        {/* "Book" scrolls to the form below and selects that car there. */}
+        <VehicleList type="car" listId="car-list" bookHref={() => "#book"} priorityFirstImage />
       </Section>
 
       <Section id="what-you-need" title="What you need" narrow>
@@ -78,7 +78,7 @@ export default function SelfDriveCarPage() {
         <Steps steps={STEPS} />
       </Section>
 
-      <Section id="book" title="Book a self-drive car" intro="Choose a car type and your times. You can change anything on WhatsApp later." narrow>
+      <Section id="book" title="Book a self-drive car" intro="Choose a car and your times. You can change anything on WhatsApp later." narrow>
         <BookingForm defaultTab="car" />
       </Section>
 

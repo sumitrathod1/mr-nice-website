@@ -5,7 +5,7 @@ import { FAQ } from "@/components/FAQ";
 import { JsonLd } from "@/components/JsonLd";
 import { DetailList, PageIntro, RelatedLinks, Section, type RelatedLink } from "@/components/PageBlocks";
 import { AIRPORT_SELF_DRIVE_DELIVERY, TAXI_ENABLED } from "@/config/site";
-import type { Faq } from "@/data/faqs";
+import { TAXI_FARE_TEXT, type Faq } from "@/data/faqs";
 import { taxiServiceSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 import { requireAirportPage } from "@/lib/taxi";
@@ -61,7 +61,7 @@ const RELATED: RelatedLink[] = TAXI_ENABLED
       { href: "/taxi-service-goa/innova/", label: "Innova taxi", text: "A bigger group with plenty of luggage." },
     ]
   : [
-      { href: "/self-drive-car-rental-goa/", label: "Self-drive cars", text: "Car types and booking." },
+      { href: "/self-drive-car-rental-goa/", label: "Self-drive cars", text: "Our cars and booking." },
       { href: "/bike-rental-goa/", label: "Bikes and scooters", text: "Two-wheelers and booking." },
     ];
 
@@ -92,7 +92,7 @@ export default function AirportPage() {
         <Section id="taxi-transfers" title="Taxi transfers to and from the airport" narrow>
           <div className="space-y-3 text-lg">
             <p>We drive you from Mopa or Dabolim to your hotel, villa or home, and back again for your flight.</p>
-            <p>Choose a Sedan, an Ertiga or an Innova to match your group and luggage. The fare is quoted on WhatsApp.</p>
+            <p>Choose a Sedan, an Ertiga or an Innova to match your group and luggage. {TAXI_FARE_TEXT}</p>
             <p>To book, send your flight number, the date and time, the number of passengers and where you are going.</p>
           </div>
         </Section>

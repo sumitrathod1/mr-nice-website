@@ -12,6 +12,8 @@ export function autoRentalSchema() {
     "@id": BUSINESS_ID,
     name: BUSINESS.name,
     url: absoluteUrl("/"),
+    logo: absoluteUrl("/logo/mr-nice-logo-white.png"),
+    image: absoluteUrl("/logo/mr-nice-logo-white.png"),
     telephone: BUSINESS.phoneE164,
     address: {
       "@type": "PostalAddress",

@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { BUSINESS, absoluteUrl } from "@/config/site";
+import { BUSINESS, OG_IMAGE_ALT, absoluteUrl } from "@/config/site";
+
+/**
+ * The share image (src/app/opengraph-image.png). Named explicitly because a page that sets
+ * its own `openGraph` would otherwise lose the image inherited from the root file.
+ */
+const OG_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, type: "image/png", alt: OG_IMAGE_ALT };
 
 type PageMetaInput = {
   /** Page title without the brand. The brand is appended. Total must stay ≤ 60 chars. */
@@ -30,6 +36,7 @@ export function pageMetadata({ title, description, path, noindex }: PageMetaInpu
       title: fullTitle,
       description,
       url,
+      images: [OG_IMAGE],
     },
     robots: noindex ? { index: false, follow: true } : undefined,
   };

@@ -4,11 +4,24 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileCallBar } from "@/components/MobileCallBar";
-import { BUSINESS } from "@/config/site";
+import { BUSINESS, SITE_URL } from "@/config/site";
 import { autoRentalSchema } from "@/lib/schema";
 import "./globals.css";
 
+/**
+ * Base for absolute Open Graph / Twitter image URLs (src/app/opengraph-image.png).
+ * Undefined while SITE_URL still holds the [DOMAIN] placeholder, which is not a valid URL.
+ */
+function siteBase(): URL | undefined {
+  try {
+    return new URL(SITE_URL);
+  } catch {
+    return undefined;
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: siteBase(),
   applicationName: BUSINESS.name,
   formatDetection: { telephone: false },
 };

@@ -102,7 +102,9 @@ export const VEHICLES: Vehicle[] = [
     image: { src: "/photos/royal-enfield-classic-red-side.webp", width: 720, height: 430, alt: "Red Royal Enfield motorbike available for rental in Goa" } },
 
   // Taxis (with driver). seats = maximum passengers, confirmed by the owner.
-  { id: "taxi-sedan", type: "taxi", name: "Sedan", confirm: false, seats: 4, transmission: null, fuel: null, pricePerDay: null, image: null, page: "/taxi-service-goa/sedan/" },
+  { id: "taxi-sedan", type: "taxi", name: "Sedan", confirm: false, seats: 4, transmission: null, fuel: null, pricePerDay: null, page: "/taxi-service-goa/sedan/",
+    // AI image until a real photo of the sedan taxi arrives. No model name.
+    image: { src: "/photos/ai/sedan-taxi-ai.webp", width: 1600, height: 900, alt: "Sedan taxi in Goa (representative image)" }, imageIsAI: true },
   { id: "taxi-ertiga", type: "taxi", name: "Ertiga", confirm: false, seats: 6, transmission: null, fuel: null, pricePerDay: null, page: "/taxi-service-goa/ertiga/",
     image: { src: "/photos/ertiga-taxi-garland-front.webp", width: 960, height: 960, alt: "White Ertiga taxi with a flower garland in Goa" } },
   { id: "taxi-innova", type: "taxi", name: "Innova", confirm: false, seats: 7, transmission: null, fuel: null, pricePerDay: null, page: "/taxi-service-goa/innova/",

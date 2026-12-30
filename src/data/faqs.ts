@@ -17,6 +17,15 @@ export type FaqGroup = { id: string; title: string; items: Faq[] };
 const RATES_ANSWER = "Rates depend on the vehicle, your dates and the season. Ask on WhatsApp or call us for the current rate.";
 const DEPOSIT_ANSWER =
   "Yes. A refundable security deposit is required for every self-drive rental. We tell you the amount on call or WhatsApp before you book, and it is returned when the vehicle comes back and is checked.";
+/** Self-drive rules from the owner, shared by the FAQs and /rental-terms/. */
+export const FUEL_POLICY = "Each vehicle is handed over with ₹500 worth of fuel. Please return it with at least the same amount of fuel.";
+export const DAMAGE_POLICY =
+  "If the vehicle is damaged during your rental, you pay the repair cost as estimated by the authorised showroom/service centre.";
+export const FINES_POLICY =
+  "All traffic fines and challans issued during your rental are paid by you, for example over-speeding, not wearing a seat belt or helmet, and jumping a signal. Please follow Goa traffic rules.";
+export const MIN_AGE_POLICY =
+  "You must be old enough under Indian law to drive the vehicle, and hold a valid driving licence for that vehicle type (car or two-wheeler).";
+export const AREA_LIMITS_POLICY = "Vehicles may be used anywhere within Goa only. They may not be taken outside Goa.";
 /** Shown wherever a taxi fare would be. */
 export const TAXI_FARE_TEXT = "Fares depend on the trip. Send your pickup, drop and date on WhatsApp for a quote.";
 
@@ -28,7 +37,7 @@ export const SELF_DRIVE_FAQS: Faq[] = [
   },
   {
     question: "Is there a kilometre limit on self-drive cars?",
-    answer: "No. There is no kilometre limit.",
+    answer: "No kilometre limit. You can drive anywhere within Goa.",
   },
   {
     question: "How much does it cost?",
@@ -40,11 +49,11 @@ export const SELF_DRIVE_FAQS: Faq[] = [
   },
   {
     question: "Should I return the car with a full tank?",
-    answer: "[FUEL POLICY]",
+    answer: FUEL_POLICY,
   },
   {
     question: "How old do I need to be to rent a car?",
-    answer: "[MIN AGE]",
+    answer: MIN_AGE_POLICY,
   },
   ...(AIRPORT_SELF_DRIVE_DELIVERY
     ? [
@@ -68,7 +77,7 @@ export const BIKE_FAQS: Faq[] = [
   },
   {
     question: "Can I ride as far as I like?",
-    answer: "Yes, there is no kilometre limit. Please check where you may ride in our rental terms. [AREA LIMITS]",
+    answer: `Yes, there is no kilometre limit. ${AREA_LIMITS_POLICY}`,
   },
   {
     question: "How much does a scooter or bike cost?",

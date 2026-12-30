@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageIntro, Prose } from "@/components/PageBlocks";
 import { LEGAL_LAST_UPDATED } from "@/config/legal";
 import { PAYMENT_TEXT } from "@/config/site";
+import { AREA_LIMITS_POLICY, DAMAGE_POLICY, FINES_POLICY, FUEL_POLICY, MIN_AGE_POLICY } from "@/data/faqs";
 import { pageMetadata } from "@/lib/seo";
 
 const PATH = "/rental-terms/";
@@ -10,7 +11,7 @@ const PATH = "/rental-terms/";
 export const metadata = pageMetadata({
   title: "Rental Terms for Self-Drive Cars and Bikes",
   description:
-    "The rules for renting a self-drive car, bike or scooter from us in Nerul: documents, kilometres, payment, deposit, fuel, late return, damage and fines.",
+    "The rules for renting a self-drive car, bike or scooter from us in Nerul: documents, kilometres, payment, deposit, fuel, damage, fines and driving area.",
   path: PATH,
 });
 
@@ -50,22 +51,19 @@ export default function RentalTermsPage() {
         </p>
 
         <h2 id="fuel">Fuel</h2>
-        <p>[FUEL POLICY]</p>
-
-        <h2 id="late-return">Late return</h2>
-        <p>[LATE RETURN FEE]</p>
+        <p>{FUEL_POLICY}</p>
 
         <h2 id="damage">Damage</h2>
-        <p>[DAMAGE POLICY]</p>
+        <p>{DAMAGE_POLICY}</p>
 
         <h2 id="fines">Traffic fines and challans</h2>
-        <p>[FINES POLICY]</p>
+        <p>{FINES_POLICY}</p>
 
         <h2 id="minimum-age">Minimum age</h2>
-        <p>[MIN AGE]</p>
+        <p>{MIN_AGE_POLICY}</p>
 
         <h2 id="area">Where you can drive</h2>
-        <p>[AREA LIMITS]</p>
+        <p>{AREA_LIMITS_POLICY}</p>
 
         <h2 id="more">More information</h2>
         <p>

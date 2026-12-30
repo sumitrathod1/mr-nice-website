@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FOOTER_NAV } from "@/config/nav";
-import { BUSINESS } from "@/config/site";
+import { BUSINESS, nameBesideLogo } from "@/config/site";
 import { mapsHref, telHref, trackAttrs, whatsappHref } from "@/lib/links";
 
 export function Footer() {
@@ -18,8 +18,8 @@ export function Footer() {
               sizes="134px"
               className="h-12 w-auto"
             />
-            <span aria-hidden="true" className="text-sm font-semibold uppercase leading-tight tracking-wide text-plate">
-              Tours &amp; Travels
+            <span aria-hidden="true" className="max-w-32 text-sm font-semibold uppercase leading-tight tracking-wide text-plate">
+              {nameBesideLogo()}
             </span>
           </p>
           <address className="mt-3 not-italic leading-relaxed text-white/90">

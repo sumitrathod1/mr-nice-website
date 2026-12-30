@@ -1,4 +1,4 @@
-import { BUSINESS, EXTERNAL_LINKS, FULL_ADDRESS } from "@/config/site";
+import { BUSINESS, GOOGLE_MAPS_URL } from "@/config/site";
 
 export const telHref = `tel:${BUSINESS.phoneE164}`;
 
@@ -8,13 +8,8 @@ export function whatsappHref(text?: string): string {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
-/**
- * Google Maps link for the shop (no embedded map, for speed).
- * Uses the business profile link when set, otherwise a Maps search for the address.
- */
-export const mapsHref =
-  EXTERNAL_LINKS.googleMaps ??
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${BUSINESS.name}, ${FULL_ADDRESS}`)}`;
+/** Google Maps link for the shop (no embedded map, for speed): the business profile. */
+export const mapsHref = GOOGLE_MAPS_URL;
 
 /** Data attributes read by the click tracker in Analytics.tsx. */
 export type TrackEvent = "whatsapp_click" | "call_click";

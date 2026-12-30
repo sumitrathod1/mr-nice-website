@@ -11,7 +11,7 @@ const PATH = "/cancellation-refund-policy/";
 
 export const metadata = pageMetadata({
   title: "Cancellation and Refund Policy",
-  description: `How to cancel a booking with ${BUSINESS.name}, the cancellation rules, and how refunds are paid back: cash for cash payments, UPI for UPI payments.`,
+  description: `How to cancel a booking with ${BUSINESS.name}, the rules, and how refunds are paid: cash for cash payments, UPI for UPI payments.`,
   path: PATH,
 });
 

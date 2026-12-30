@@ -1,4 +1,4 @@
-import { BUSINESS, SITE_URL, absoluteUrl } from "@/config/site";
+import { BUSINESS, GOOGLE_MAPS_URL, SITE_URL, absoluteUrl } from "@/config/site";
 import type { Faq } from "@/data/faqs";
 import { hasPlaceholder } from "./content";
 
@@ -32,6 +32,7 @@ export function autoRentalSchema() {
       },
     ],
     paymentAccepted: BUSINESS.paymentAccepted,
+    hasMap: GOOGLE_MAPS_URL,
   };
   if (BUSINESS.geo) {
     schema.geo = {

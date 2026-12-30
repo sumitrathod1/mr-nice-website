@@ -59,7 +59,6 @@ export default function ContactPage() {
             <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline">
               Open in Google Maps
             </a>
-            {!EXTERNAL_LINKS.googleMaps && <span className="ml-2 text-sm text-muted">[GOOGLE MAPS LINK]</span>}
           </li>
           <li>
             {EXTERNAL_LINKS.googleReviews ? (

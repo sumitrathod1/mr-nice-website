@@ -39,7 +39,7 @@ const RELATED: RelatedLink[] = [
         },
       ]
     : []),
-  { href: "/rental-terms/", label: "Rental terms", text: "Deposit, fuel, late return, damage and the other rules." },
+  { href: "/rental-terms/", label: "Rental terms", text: "Deposit, fuel, damage, fines and the other rules." },
 ];
 
 export default function SelfDriveCarPage() {

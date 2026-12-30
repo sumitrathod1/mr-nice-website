@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { MAIN_NAV, isGroup } from "@/config/nav";
-import { BUSINESS } from "@/config/site";
+import { BUSINESS, nameBesideLogo } from "@/config/site";
 import { WhatsAppButton } from "./ContactButtons";
 import { ChevronDownIcon, MenuIcon } from "./Icons";
 
@@ -39,13 +39,16 @@ const menuScript = `
 
 const summaryBase = "flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 hover:text-plate";
 
+const besideLogo = nameBesideLogo();
+
 export function Header() {
   return (
     <header className="relative z-30 bg-navy text-white">
       <div className="container-page flex items-center justify-between gap-3 py-3">
         {/* Logo: 44px tall on phones, 52px from lg. The alt carries the full name; the small
-            "Tours & Travels" keeps the rest of the name as text on the page (hidden from screen
-            readers so the link is not read twice). */}
+            text beside it shows the rest of the name ("Car & Bike Rentals Goa"; two lines on
+            phones, which keeps the header on one row at 360px). It is hidden from screen
+            readers so the link is not read twice. */}
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <Image
             src="/logo/mr-nice-logo-white.webp"
@@ -57,9 +60,8 @@ export function Header() {
             fetchPriority="high"
             className="h-11 w-auto lg:h-13"
           />
-          <span aria-hidden="true" className="text-xs font-semibold uppercase leading-tight tracking-wide whitespace-nowrap text-plate sm:text-sm">
-            Tours &amp;
-            <br className="sm:hidden" /> Travels
+          <span aria-hidden="true" className="max-w-24 text-xs font-semibold uppercase leading-tight tracking-wide text-plate sm:max-w-none sm:text-sm">
+            {besideLogo}
           </span>
         </Link>
 

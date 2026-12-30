@@ -22,11 +22,20 @@ export const AIRPORT_SELF_DRIVE_DELIVERY = false;
 /** The airport page exists when it has something to show. */
 export const AIRPORT_PAGE_ENABLED = TAXI_ENABLED || AIRPORT_SELF_DRIVE_DELIVERY;
 
+/**
+ * The part of the name after the MR. NICE logo ("Car & Bike Rentals Goa"), shown as text
+ * beside the logo in the header and footer.
+ */
+export function nameBesideLogo(): string {
+  return BUSINESS.name.replace(BUSINESS.shortName, "").trim();
+}
+
 /** Google Tag Manager container ID. */
 export const GTM_ID = "GTM-XXXXXXX";
 
 export const BUSINESS = {
-  name: "Mr. Nice Tours & Travels",
+  /** Official name, as on the Google Business Profile and the shop board. */
+  name: "Mr. Nice Car & Bike Rentals Goa",
   /** Short brand name used only to keep page titles under 60 characters. */
   shortName: "Mr. Nice",
   streetAddress: "Shop No. 332, B. Bhatti Waddo, Club LPK Road",
@@ -62,10 +71,16 @@ export const BUSINESS = {
   geo: null as { latitude: number; longitude: number } | null,
 } as const;
 
+/**
+ * The business on Google Maps, from the profile's Share link. It resolves to a Google
+ * search for the listing, not a /maps/place/ URL, so the share link is used as is.
+ * Used by every "Open in Google Maps" link and as hasMap in the AutoRental JSON-LD.
+ */
+export const GOOGLE_MAPS_URL = "https://share.google/zs4COaRnjVS6NM1oY";
+
 /** Links to the business profile on Google. null shows a visible placeholder. */
 export const EXTERNAL_LINKS = {
-  /** The Google Maps link of the business profile (Share > Copy link). */
-  googleMaps: null as string | null,
+  googleMaps: GOOGLE_MAPS_URL,
   /** The "Read reviews" link of the Google Business Profile. */
   googleReviews: null as string | null,
 };

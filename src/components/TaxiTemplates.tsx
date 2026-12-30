@@ -176,11 +176,11 @@ export function TourPage({ content: c }: { content: TourPageContent }) {
   const photo = findVehicle(c.photoVehicleId)?.image ?? null;
   const quoteMessage = `Hello, I would like a quote for the ${c.tourName}. Hotel: , Date: , Group size: `;
   const [pickupLabel, ...pickupRest] = c.pickupDrop.split(": ");
-  const otherTours: RelatedLink[] = (Object.values(TOUR_PAGES) as TourPageContent[])
+  const otherTourLinks: RelatedLink[] = (Object.values(TOUR_PAGES) as TourPageContent[])
     .filter((t) => t.slug !== c.slug && TRIPS.some((trip) => trip.slug === t.slug && trip.enabled))
     .map((t) => ({ href: tripPath(t.slug), label: t.h1, text: TRIPS.find((trip) => trip.slug === t.slug)?.summary ?? "" }));
   const related: RelatedLink[] = [
-    ...otherTours,
+    ...otherTourLinks,
     { href: TAXI_HUB.path, label: "All taxi services", text: "Airport transfers, one-way rides, full days and our Sedan, Ertiga and Innova." },
   ];
 

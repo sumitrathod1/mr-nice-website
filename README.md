@@ -1,4 +1,4 @@
-# Mr. Nice Tours & Travels — website
+# Mr. Nice Car & Bike Rentals Goa — website
 
 Self-drive car and bike rental and taxi, Nerul, Goa.
 Next.js 16 (App Router) + TypeScript + Tailwind CSS 4. Every page is static. There are no API routes, no Server Actions and no database.
@@ -12,7 +12,7 @@ The booking form builds a WhatsApp message in the browser. Nothing is sent to or
 | Domain (canonical URLs, sitemap, robots, JSON-LD, proxy) | `src/config/site.ts` (`SITE_URL`) |
 | Turn the taxi service on or off | `src/config/site.ts` (`TAXI_ENABLED`) |
 | Self-drive delivery at the airports (off until confirmed) | `src/config/site.ts` (`AIRPORT_SELF_DRIVE_DELIVERY`) |
-| Contact email, Google Maps and Google reviews links | `src/config/site.ts` (`BUSINESS.email`, `EXTERNAL_LINKS`) |
+| Contact email, Google Maps and Google reviews links | `src/config/site.ts` (`BUSINESS.email`, `GOOGLE_MAPS_URL`, `EXTERNAL_LINKS`) |
 | Taxi trip pages on/off (North/South Goa tours, Dudhsagar, outstation) | `src/config/trips.ts` |
 | Sightseeing tour content (stops, pickup, not included, FAQs) | `src/data/tour-pages.ts` |
 | Header and footer menus | `src/config/nav.ts` |

@@ -12,7 +12,7 @@ Line numbers are as of Phase 3 (vehicle photos and launch pricing decision added
 
 - Self-drive cards show a "Rates on WhatsApp" button (message: "Hi, please share the rate for <model or category>, dates: "). A price per day appears only if `pricePerDay` is set in `src/data/vehicles.ts`; no code change is needed to add prices later.
 - Taxi pages say: "Fares depend on the trip. Send your pickup, drop and date on WhatsApp for a quote." (`TAXI_FARE_TEXT` in `src/data/faqs.ts`).
-- The remaining placeholders below that touch money (`[TOLLS]`, `[PARKING]`, `[WAITING]`, `[NIGHT CHARGE]`, `[LATE RETURN FEE]`, `[DRIVER ALLOWANCE]`, helmet charge) should be answered as rules or included / not included, **without amounts**, while this decision stands.
+- The remaining placeholders below that touch money (`[TOLLS]`, `[PARKING]`, `[WAITING]`, `[NIGHT CHARGE]`, `[DRIVER ALLOWANCE]`, helmet charge) should be answered as rules or included / not included, **without amounts**, while this decision stands.
 
 | File:line | Item | What is needed |
 | --------- | ---- | -------------- |
@@ -27,8 +27,7 @@ Line numbers are as of Phase 3 (vehicle photos and launch pricing decision added
 | 26 | `GTM-XXXXXXX` | Google Tag Manager container ID. |
 | 60 | `email: null` → shows `[CONTACT EMAIL]` | Public contact email for privacy requests (privacy policy page). |
 | 62 | `geo: null` | Shop latitude and longitude from Google Maps. Added to JSON-LD when set. |
-| 68 | `googleMaps: null` → shows `[GOOGLE MAPS LINK]` | The Google Maps link of the business profile (Share → Copy link). Until set, "Open in Google Maps" searches for the address. |
-| 70 | `googleReviews: null` → shows `[GOOGLE REVIEWS LINK]` | The "Read reviews" link of the Google Business Profile (contact page). |
+| 76 | `googleReviews: null` → shows `[GOOGLE REVIEWS LINK]` | The "Read reviews" link of the Google Business Profile (contact page). |
 
 ## 2. Taxi trips: `src/config/trips.ts`
 
@@ -54,7 +53,7 @@ Self-drive cars are listed **by model** (owner's list), grouped as Hatchback, SU
 | 96–97 | Honda Dio: AI image (`public/photos/ai/honda-dio-ai.webp`) | A real photo of the Dio, to replace the representative image. |
 | 98–100 | Yamaha Fascino 125: real photo `yamaha-scooter-red-front` | The photo looks like a Fascino. Confirm it is the 125 and is rented out self-drive. If not, set `image: null` (the unused AI image is still in `D:\Rupesh\Images\self-drive\yamaha-fascino.webp`). |
 | 101–102 | Royal Enfield: real photo `royal-enfield-classic-red-side` | Named just "Royal Enfield": the photo shows a Classic but not clearly a 350. Confirm the model (Classic 350?) and rename it. |
-| 105 | Taxi Sedan: `image: null` | A real photo of the sedan taxi. Placeholder shows until set. |
+| 105–107 | Taxi Sedan: AI image (`public/photos/ai/sedan-taxi-ai.webp`) | A real photo of the sedan taxi, to replace the representative image. |
 
 Photo rules:
 - **Real photo first.** An AI image (`public/photos/ai/`) is used only when no real photo of that model exists. Every AI image has `imageIsAI: true`, shows a "Representative image" badge on the card, and its alt text ends "(representative image)". Replace each one as soon as a real photo arrives.
@@ -82,28 +81,20 @@ The form no longer asks for the customer's name (WhatsApp already shows who sent
 
 | Line | Placeholder | What is needed |
 | ---- | ----------- | -------------- |
-| 43 | `[FUEL POLICY]` | Fuel rule for cars. |
-| 47 | `[MIN AGE]` | Minimum age to rent a car. |
-| 53 | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
-| 67 | `[HELMETS: CONFIRM]` | Whether helmets come with scooters and bikes (how many; whether extra, no amount). |
-| 71 | `[AREA LIMITS]` | Where bikes may be ridden. |
-| 98 | `[TOLLS]`, `[PARKING]` | Whether taxi fares include tolls and parking (no amounts). |
-| 102 | `[NIGHT CHARGE]` | Whether taxis have a night charge (no amount). |
-| 118 | `[PAYMENT TIMING]` | When the customer pays (advance, at pickup, at return). |
-| 122 | `[CANCELLATION RULES]` | Short answer on cancelling. |
+| 62 | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
+| 76 | `[HELMETS: CONFIRM]` | Whether helmets come with scooters and bikes (how many; whether extra, no amount). |
+| 107 | `[TOLLS]`, `[PARKING]` | Whether taxi fares include tolls and parking (no amounts). |
+| 111 | `[NIGHT CHARGE]` | Whether taxis have a night charge (no amount). |
+| 127 | `[PAYMENT TIMING]` | When the customer pays (advance, at pickup, at return). |
+| 131 | `[CANCELLATION RULES]` | Short answer on cancelling. |
 
-The cost and deposit questions are answered (rates on WhatsApp or call; refundable deposit, amount shared before booking) and are in the FAQPage schema.
+Fuel, minimum age, kilometre limit and where you can ride are answered from the owner's rules (see section 7). The cost and deposit questions are answered (rates on WhatsApp or call; refundable deposit, amount shared before booking) and are in the FAQPage schema.
 
 ## 7. Rental terms: `src/app/rental-terms/page.tsx`
 
-| Line | Placeholder | What is needed |
-| ---- | ----------- | -------------- |
-| 53 | `[FUEL POLICY]` | Fuel rule (same level, full to full, etc.). |
-| 56 | `[LATE RETURN FEE]` | The late-return rule (no amount while prices are hidden). |
-| 59 | `[DAMAGE POLICY]` | Who pays for damage, how it is assessed. |
-| 62 | `[FINES POLICY]` | Who pays traffic fines and challans issued during the rental. |
-| 65 | `[MIN AGE]` | Minimum age for cars and for two-wheelers. |
-| 68 | `[AREA LIMITS]` | Whether vehicles may leave Goa, any no-go areas. |
+No placeholders left on this page. The "Late return" section was removed at the owner's request.
+
+Filled with the owner's rules (text in `src/data/faqs.ts`, shared by the FAQs and this page): fuel (`FUEL_POLICY`: handed over with ₹500 worth of fuel, return with at least the same), damage (`DAMAGE_POLICY`: repair cost as estimated by the authorised showroom/service centre), fines (`FINES_POLICY`: all fines and challans paid by the customer), minimum age (`MIN_AGE_POLICY`: old enough under Indian law, valid licence for the vehicle type; no specific age stated) and area (`AREA_LIMITS_POLICY`: within Goa only).
 
 ## 8. Taxi pages: `src/data/taxi-pages.ts` and `src/components/TaxiTemplates.tsx`
 
@@ -149,7 +140,7 @@ Fill these in before enabling a trip in `src/config/trips.ts`.
 | `src/app/airport-pickup-goa/page.tsx:49` | `[FLIGHT DELAY POLICY]` | What happens when a flight is late. |
 | `src/app/airport-pickup-goa/page.tsx:53, 105` | `[AIRPORT DELIVERY CHARGE]` | Only shown when airport delivery is switched on. |
 | `src/app/bike-rental-goa/page.tsx:61` | `[HELMETS: CONFIRM]` | Same as the helmet FAQ. |
-| `src/app/contact/page.tsx:62, 71` | `[GOOGLE MAPS LINK]`, `[GOOGLE REVIEWS LINK]` | Set in `src/config/site.ts` (section 1). |
+| `src/app/contact/page.tsx:70` | `[GOOGLE REVIEWS LINK]` | Set in `src/config/site.ts` (section 1). |
 | `src/app/privacy-policy/page.tsx:88` | `[DATA SHARING: CONFIRM]` | Who personal data may be shared with (e.g. traffic police for fines). Have it checked. |
 | `src/app/terms/page.tsx:50` | `[PAYMENT TIMING]` | When payment is due. |
 | `src/app/terms/page.tsx:55` | `[TAXI FARE TERMS]` | What a taxi fare includes. |
